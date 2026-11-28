@@ -1035,3 +1035,556 @@ body.perfume-detail-page .detail-decant-notice {
   .kit-product{grid-template-columns:58px minmax(0,1fr) !important}
   .kit-product-img{width:58px !important}
 }
+
+
+/* SANTINO — Etapa 1: paleta equilibrada e hierarquia cromática global. */
+:root {
+  --santino-ink: #10151b;
+  --santino-ink-soft: #171d24;
+  --santino-paper: #171d24;
+  --santino-paper-raised: #202831;
+  --santino-paper-muted: #2a333d;
+  --santino-paper-ink: #f1eee8;
+  --santino-paper-muted-ink: #b7b9bb;
+  --santino-gold: #b89a68;
+  --santino-gold-deep: #a88959;
+  --santino-rule: rgba(226, 230, 234, .12);
+}
+
+html,
+body {
+  background: #10151b !important;
+  color: #f1eee8 !important;
+}
+
+body:not(.home-page) main {
+  background: #10151b !important;
+  color: #f1eee8 !important;
+}
+
+body:not(.home-page) main > .hero,
+body:not(.home-page) main > .section,
+body:not(.home-page) main > .section:not(.faq-section),
+body:not(.home-page) main > .full-size-section,
+body:not(.home-page) main > .kit-grid,
+body:not(.home-page) main > .page-search,
+body:not(.home-page) .section:not(.faq-section),
+body:not(.home-page) .full-size-section,
+body:not(.home-page) .kit-grid,
+body:not(.home-page) .page-search {
+  background-color: #171d24 !important;
+  border-color: #303a45 !important;
+  color: #f1eee8 !important;
+}
+
+body:not(.home-page) .products .product,
+body:not(.home-page) .kit-card,
+body:not(.home-page) .results .result-card,
+body:not(.home-page) .policy,
+body:not(.home-page) .policy:nth-of-type(odd),
+body:not(.home-page) .policy:nth-of-type(even) {
+  background: #202831 !important;
+  border-color: #35404b !important;
+  color: #f1eee8 !important;
+  box-shadow: 0 7px 22px rgba(0, 0, 0, .20) !important;
+}
+
+body:not(.home-page) .kit-product,
+body:not(.home-page) .info-details,
+body:not(.home-page) .detail-item,
+body:not(.home-page) .note-card,
+body:not(.home-page) .detail-highlight,
+body:not(.home-page) .usage-chip,
+body:not(.home-page) .referral-box {
+  background: #1a222b !important;
+  border-color: #35404b !important;
+  color: #f1eee8 !important;
+}
+
+body:not(.home-page) .products .product h3,
+body:not(.home-page) .products .product-detail-link h3,
+body:not(.home-page) .products .price,
+body:not(.home-page) .kit-card h2,
+body:not(.home-page) .kit-card h3,
+body:not(.home-page) .results .result-card h3,
+body:not(.home-page) .policy h2,
+body:not(.home-page) .policy strong,
+body.perfume-detail-page .summary h1,
+body.perfume-detail-page .content-section h2,
+body.perfume-detail-page .content-section h3,
+body.perfume-detail-page .content-section p {
+  color: #f1eee8 !important;
+}
+
+body:not(.home-page) .section-head p,
+body:not(.home-page) .collection-heading p,
+body:not(.home-page) .intro,
+body:not(.home-page) .card-meta,
+body:not(.home-page) .kit-desc,
+body:not(.home-page) .kit-brand,
+body:not(.home-page) .kit-note-short,
+body:not(.home-page) .policy p,
+body:not(.home-page) .faq-answer,
+body:not(.home-page) .bottom-note,
+body.perfume-detail-page .summary .description,
+body.perfume-detail-page .summary .stock-note {
+  color: #b7bdc3 !important;
+}
+
+.eyebrow,
+body.home-page .home-explore-kicker,
+body.home-page .home-recommended .eyebrow,
+body.home-page .home-recommended-heading .eyebrow,
+body:not(.home-page) .section .eyebrow,
+body:not(.home-page) .full-size-section .eyebrow,
+body:not(.home-page) .kit-label,
+body:not(.home-page) .product-brand-name,
+body:not(.home-page) .product-brandline .product-brand,
+body:not(.home-page) .product-origin-tag,
+body:not(.home-page) .product-concentration-tag,
+body:not(.home-page) .note-card strong,
+body:not(.home-page) .note-fact strong,
+body:not(.home-page) .note-stage strong,
+body:not(.home-page) .detail-highlight span,
+body:not(.home-page) .usage-chip span,
+body:not(.home-page) .accord-title,
+body:not(.home-page) .results .result-type {
+  color: #aeb5bc !important;
+}
+
+body:not(.home-page) .breadcrumbs a,
+body:not(.home-page) .details-link,
+body:not(.home-page) .policy a,
+body:not(.home-page) footer a,
+body:not(.home-page) footer .footer-links a,
+body.home-page .home-recommended .recommended-action,
+body.home-page .home-recommended .recommended-meta,
+body.home-page .home-kits-all,
+body.home-page .home-kit-card > span,
+body.home-page .home-kit-card b {
+  color: #c1c6cb !important;
+}
+
+body:not(.home-page) .faq-section,
+body:not(.home-page) .faq-list,
+body:not(.home-page) .faq-item {
+  border-color: #35404b !important;
+}
+body:not(.home-page) .faq-section .section-head h2,
+body:not(.home-page) .faq-item summary {
+  color: #f1eee8 !important;
+}
+
+body:not(.home-page) .origin-filter,
+body:not(.home-page) .collection-controls,
+body:not(.home-page) .page-search,
+body:not(.home-page) .page-search-row,
+body:not(.home-page) .site-search {
+  border-color: #35404b !important;
+}
+body:not(.home-page) .origin-filter button,
+body:not(.home-page) .collection-controls select,
+body:not(.home-page) .page-search input,
+body:not(.home-page) .site-search input,
+body:not(.home-page) .control select,
+body:not(.home-page) .variants select {
+  background: #111820 !important;
+  border-color: #3a4652 !important;
+  color: #f1eee8 !important;
+}
+body:not(.home-page) .origin-filter button:not([aria-pressed="true"]) {
+  color: #c1c6cb !important;
+}
+body:not(.home-page) .origin-filter button[aria-pressed="true"],
+body:not(.home-page) [data-full-origin-filter][aria-pressed="true"],
+body:not(.home-page) .catalog-tab[aria-pressed="true"] {
+  background: #b89a68 !important;
+  border-color: #b89a68 !important;
+  color: #171512 !important;
+}
+
+#products .volume-trigger,
+#fullSizeProducts .full-size-product .volume-trigger,
+#products .quantity-stepper,
+#fullSizeProducts .full-size-product .quantity-stepper,
+#products .volume-menu,
+#fullSizeProducts .full-size-product .volume-menu {
+  background: #171f27 !important;
+  border-color: #3a4652 !important;
+  color: #f1eee8 !important;
+}
+#products .volume-chevron,
+#fullSizeProducts .full-size-product .volume-chevron,
+#products .quantity-stepper button,
+#fullSizeProducts .full-size-product .quantity-stepper button {
+  color: #c3c8cd !important;
+}
+#products .volume-option[aria-pressed="true"],
+#fullSizeProducts .full-size-product .volume-option[aria-pressed="true"] {
+  background: #303a44 !important;
+  color: #f1eee8 !important;
+}
+
+body.perfume-detail-page .product-layout {
+  background: #171d24 !important;
+  border-color: #35404b !important;
+}
+body.perfume-detail-page .summary {
+  background: #202831 !important;
+  border-color: #35404b !important;
+}
+body.perfume-detail-page .content-section,
+body.perfume-detail-page .content-section:nth-of-type(2),
+body.perfume-detail-page .content-section:nth-of-type(3) {
+  background: #171d24 !important;
+  border-color: #35404b !important;
+  color: #f1eee8 !important;
+}
+body.perfume-detail-page .detail-highlight,
+body.perfume-detail-page .usage-chip {
+  background: #202831 !important;
+  border-color: #35404b !important;
+}
+body.perfume-detail-page .detail-highlight strong,
+body.perfume-detail-page .detail-item span,
+body.perfume-detail-page .note-card span {
+  color: #e2e4e5 !important;
+}
+
+body.home-page {
+  background: #10151b !important;
+}
+body.home-page .home-recommended .recommended-card,
+body.home-page .home-decant-promo,
+body.home-page .home-benefit-card,
+body.home-page .home-kit-card,
+body.home-page .home-kits {
+  background: #1b232c !important;
+  border-color: #35404b !important;
+  color: #f1eee8 !important;
+}
+body.home-page .home-recommended .recommended-card strong,
+body.home-page .home-decant-promo h2,
+body.home-page .home-benefit-card h3,
+body.home-page .home-kit-card strong,
+body.home-page .home-kits-head h2 {
+  color: #f1eee8 !important;
+}
+body.home-page .home-recommended .recommended-meta,
+body.home-page .home-recommended-heading > p,
+body.home-page .home-decant-promo p,
+body.home-page .home-benefit-copy p,
+body.home-page .home-benefit-copy li,
+body.home-page .home-kit-card p {
+  color: #b7bdc3 !important;
+}
+body.home-page .home-recommended .recommended-action,
+body.home-page .home-benefit-copy > a,
+body.home-page .home-decant-promo > a:not(.home-full-bottle-primary) {
+  color: #d0d4d8 !important;
+}
+body.home-page .home-full-bottle-secondary {
+  background: #202831 !important;
+  border-color: #56616d !important;
+  color: #f1eee8 !important;
+}
+body.home-page .home-full-bottle-secondary:hover {
+  background: #2a333d !important;
+  border-color: #7b8792 !important;
+}
+body.home-page .home-full-bottle-primary,
+body.home-page .home-product-add {
+  background: #b89a68 !important;
+  border-color: #b89a68 !important;
+  color: #171512 !important;
+}
+
+.santino-site-header {
+  background: rgba(16, 21, 27, .97) !important;
+  border-bottom-color: rgba(226, 230, 234, .12) !important;
+}
+.santino-site-header .santino-header-shell {
+  transition: padding .22s ease;
+}
+.santino-site-header.is-compact .santino-header-shell {
+  padding-top: 6px;
+}
+.santino-header-icon {
+  border-color: #3a4652 !important;
+  color: #c3c8cd !important;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .16s ease !important;
+}
+.santino-header-icon:hover {
+  background: #202831 !important;
+  border-color: #64707c !important;
+  color: #f1eee8 !important;
+}
+.santino-header-cart .cart-count {
+  background: #3a4652 !important;
+  border-color: #10151b !important;
+  color: #f1eee8 !important;
+}
+.santino-menu-button[aria-expanded="true"] {
+  background: #303a44 !important;
+  border-color: #64707c !important;
+  color: #f1eee8 !important;
+}
+.santino-category-nav a {
+  color: #b7bdc3 !important;
+}
+.santino-category-nav a:hover,
+.santino-category-nav a[aria-current="page"] {
+  color: #f1eee8 !important;
+}
+.santino-category-nav a[aria-current="page"] {
+  border-bottom-color: #b89a68 !important;
+}
+
+.santino-menu-panel {
+  background: linear-gradient(180deg, #1b232c 0%, #141a21 100%) !important;
+  border-left-color: #3a4652 !important;
+}
+.santino-menu-head,
+.santino-menu-group {
+  border-color: #35404b !important;
+}
+.santino-menu-brand small,
+.santino-menu-link svg,
+.santino-menu-footer,
+.santino-menu-footer strong,
+.santino-menu-footer span {
+  color: #b7bdc3 !important;
+}
+.santino-menu-close {
+  background: #202831 !important;
+  border-color: #3a4652 !important;
+  color: #e2e4e5 !important;
+}
+.santino-menu-link {
+  color: #e2e4e5 !important;
+}
+.santino-menu-link:hover,
+.santino-menu-link[aria-current="page"] {
+  background: #2a333d !important;
+  border-color: #4a5662 !important;
+  color: #fff !important;
+}
+.santino-menu-link .santino-menu-count {
+  background: #3a4652 !important;
+  color: #f1eee8 !important;
+}
+
+.santino-global-cart-panel {
+  background: #171d24 !important;
+  border-left-color: #3a4652 !important;
+  color: #f1eee8 !important;
+}
+.santino-global-cart-head,
+.santino-global-cart-footer {
+  border-color: #35404b !important;
+}
+.santino-global-cart-kicker,
+.santino-global-cart-goal p,
+.santino-global-cart-goal-meta,
+.santino-global-cart-empty > span,
+.santino-global-cart-summary > div,
+.santino-global-cart-note {
+  color: #b7bdc3 !important;
+}
+.santino-global-cart-goal {
+  background: #202831 !important;
+  border-color: #3a4652 !important;
+}
+.santino-global-cart-track {
+  background: #3a4652 !important;
+}
+.santino-global-cart-empty strong,
+.santino-global-cart-product > strong,
+.santino-global-cart-actions span,
+.santino-global-cart-summary strong,
+.santino-global-cart-summary .santino-global-cart-total,
+.santino-global-cart-summary .santino-global-cart-total strong {
+  color: #f1eee8 !important;
+}
+.santino-global-cart-item,
+.santino-global-cart-head {
+  border-color: #35404b !important;
+}
+.santino-global-cart-item-price {
+  color: #d2d6da !important;
+}
+.santino-global-cart-actions button {
+  border-color: #46515c !important;
+  color: #d2d6da !important;
+}
+.santino-global-cart-actions button:last-child {
+  color: #b7bdc3 !important;
+}
+.santino-global-cart-close {
+  border-color: #46515c !important;
+  color: #e2e4e5 !important;
+}
+.santino-global-cart-empty-actions a {
+  border-color: #596572 !important;
+  color: #e2e4e5 !important;
+}
+.santino-global-cart-empty-actions a:first-child,
+.santino-global-cart-checkout {
+  background: #b89a68 !important;
+  border-color: #b89a68 !important;
+  color: #171512 !important;
+}
+.santino-global-cart-empty-actions a:first-child:hover,
+.santino-global-cart-checkout:hover {
+  background: #c7aa79 !important;
+}
+.santino-global-cart-toast {
+  background: #e4e6e7 !important;
+  color: #171d24 !important;
+}
+
+footer,
+body.home-page footer,
+body:not(.home-page) footer {
+  background: #10151b !important;
+  border-top-color: #303a45 !important;
+  color: #aeb5bc !important;
+}
+footer a,
+footer .footer-links a {
+  color: #c1c6cb !important;
+}
+footer a:hover,
+footer .footer-links a:hover {
+  color: #e1c18b !important;
+}
+
+.santino-site-header .santino-header-top,
+.santino-site-header .santino-header-search,
+.santino-site-header .santino-category-nav {
+  transition: padding .22s ease, margin .22s ease, min-height .22s ease, height .22s ease;
+}
+@media (min-width: 721px) {
+  .santino-site-header.is-compact .santino-category-nav {
+    min-height: 40px;
+    margin-top: 5px;
+  }
+  .santino-site-header.is-compact .santino-category-nav a {
+    min-height: 39px;
+  }
+  .santino-site-header.is-compact .santino-header-icon {
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
+  }
+}
+@media (max-width: 720px) {
+  .santino-site-header.is-compact .santino-header-shell {
+    padding: 5px 14px 0;
+  }
+  .santino-site-header.is-compact .santino-header-top {
+    min-height: 38px;
+  }
+  .santino-site-header.is-compact .santino-header-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+  .santino-site-header.is-compact .santino-header-search {
+    height: 38px;
+    margin-top: 5px;
+  }
+  .santino-site-header.is-compact .santino-category-nav {
+    min-height: 39px;
+    margin-top: 4px;
+  }
+  .santino-site-header.is-compact .santino-category-nav a {
+    min-height: 38px;
+  }
+}
+
+.santino-scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1100;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(220, 225, 230, .13);
+  pointer-events: none;
+}
+.santino-scroll-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #b89a68;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+.santino-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .30s ease, transform .30s ease;
+}
+.santino-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+:where(
+  .santino-header-icon,
+  .santino-menu-close,
+  .santino-menu-link,
+  .btn,
+  .add,
+  .kit-add,
+  .add-button,
+  .home-full-bottle-actions a,
+  .santino-global-cart-checkout,
+  .santino-global-cart-actions button
+):active {
+  transform: translateY(1px) scale(.985);
+}
+
+.toast[style*="block"] {
+  animation: santinoToastIn .22s ease both;
+}
+@keyframes santinoToastIn {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santino-site-header .santino-header-shell,
+  .santino-site-header .santino-header-top,
+  .santino-site-header .santino-header-search,
+  .santino-site-header .santino-category-nav,
+  .santino-scroll-progress span,
+  .santino-reveal {
+    transition: none !important;
+  }
+  .santino-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .santino-scroll-progress span {
+    will-change: auto;
+  }
+  :where(
+    .santino-header-icon,
+    .santino-menu-close,
+    .santino-menu-link,
+    .btn,
+    .add,
+    .kit-add,
+    .add-button,
+    .home-full-bottle-actions a,
+    .santino-global-cart-checkout,
+    .santino-global-cart-actions button
+  ):active {
+    transform: none;
+  }
+  .toast[style*="block"] {
+    animation: none;
+  }
+}
