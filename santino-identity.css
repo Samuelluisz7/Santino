@@ -1665,3 +1665,117 @@ body.home-page .home-benefit-copy > a:hover {
   --surface-raised: #24211c;
   --line-soft: rgba(201, 177, 139, .18);
 }
+
+
+/* SANTINO — camada de movimento: conteúdo sempre visível, animação progressiva. */
+.santino-motion-enter {
+  animation: santinoSoftEntrance .62s cubic-bezier(.2,.7,.25,1) both;
+  animation-delay: var(--santino-motion-delay, 0ms);
+}
+@keyframes santinoSoftEntrance {
+  from {
+    opacity: .88;
+    transform: translate3d(0, 14px, 0) scale(.995);
+    filter: blur(1px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Cartões ganham resposta espacial sem alterar sua estrutura ou conteúdo. */
+@media (hover: hover) and (pointer: fine) {
+  body:not(.home-page) .products > .product,
+  body:not(.home-page) .kit-card,
+  body:not(.home-page) .results .result-card {
+    transition:
+      transform .24s cubic-bezier(.2,.7,.25,1),
+      box-shadow .24s ease,
+      border-color .24s ease;
+    will-change: transform;
+  }
+  body:not(.home-page) .products > .product:hover,
+  body:not(.home-page) .kit-card:hover,
+  body:not(.home-page) .results .result-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 13px 28px rgba(0,0,0,.22);
+  }
+  body:not(.home-page) .products > .product:hover .product-art img.product-photo {
+    transform: scale(1.035);
+    transition: transform .32s cubic-bezier(.2,.7,.25,1);
+  }
+  body.home-page .home-product-image img {
+    transition: transform .38s cubic-bezier(.2,.7,.25,1);
+  }
+  body.home-page .home-product-card:hover .home-product-image img {
+    transform: scale(1.035);
+  }
+  .santino-header-icon,
+  .santino-menu-button,
+  .santino-global-cart-close,
+  .santino-global-cart-actions button,
+  .santino-global-cart-checkout {
+    transition:
+      transform .18s ease,
+      background-color .2s ease,
+      border-color .2s ease,
+      color .2s ease,
+      box-shadow .2s ease;
+  }
+  .santino-header-icon:hover,
+  .santino-menu-button:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Resposta tátil também em telas sensíveis ao toque. */
+:where(
+  .products .product .add,
+  .kit-add,
+  .home-product-add,
+  .home-full-bottle-actions a,
+  .catalog-filter-toggle,
+  .full-size-origin-tab
+):active {
+  transform: scale(.975);
+  transition: transform .12s ease;
+}
+
+/* Realce sutil de foco e passagem do ponteiro, sem depender de cor nova. */
+:where(
+  .products .product .add,
+  .kit-add,
+  .home-product-add,
+  .catalog-filter-toggle,
+  .full-size-origin-tab
+):focus-visible {
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santino-motion-enter {
+    animation: none !important;
+  }
+  body:not(.home-page) .products > .product,
+  body:not(.home-page) .kit-card,
+  body:not(.home-page) .results .result-card,
+  body.home-page .home-product-image img,
+  .santino-header-icon,
+  .santino-menu-button,
+  .santino-global-cart-close,
+  .santino-global-cart-actions button,
+  .santino-global-cart-checkout {
+    transition: none !important;
+    will-change: auto !important;
+  }
+  body:not(.home-page) .products > .product:hover,
+  body:not(.home-page) .kit-card:hover,
+  body:not(.home-page) .results .result-card:hover,
+  body.home-page .home-product-card:hover .home-product-image img,
+  .santino-header-icon:hover,
+  .santino-menu-button:hover {
+    transform: none !important;
+  }
+}
