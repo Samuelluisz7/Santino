@@ -418,9 +418,9 @@ footer .footer-brand, footer .brand { color: #f1e8da; }
   --santino-paper: #101010;
   --santino-paper-raised: #171717;
   --santino-paper-muted: #202020;
-  --santino-paper-ink: #f1eee8;
+  --santino-paper-ink: #f3eadb;
   --santino-paper-muted-ink: #aaa49a;
-  --santino-gold: #b89a68;
+  --santino-gold: #c9b18b;
   --santino-gold-deep: #a88958;
   --santino-rule: rgba(184, 154, 104, .22);
 }
@@ -463,7 +463,7 @@ body:not(.home-page) .results .result-card {
   box-shadow: 0 8px 24px rgba(0,0,0,.22) !important;
 }
 body.home-page .home-pathway strong,
-body.home-page .home-product-detail > strong { color: #f1eee8 !important; }
+body.home-page .home-product-detail > strong { color: #f3eadb !important; }
 body.home-page .home-pathway:hover,
 body.home-page .home-product-card:hover,
 body:not(.home-page) .products .product:hover,
@@ -477,7 +477,7 @@ body.home-page .home-pathway-action,
 body.home-page .eyebrow,
 body:not(.home-page) .section:not(.faq-section) .eyebrow,
 body:not(.home-page) .full-size-section .eyebrow {
-  color: #b89a68 !important;
+  color: #c9b18b !important;
 }
 body.home-page .home-featured-intro p,
 body.home-page .home-product-brand,
@@ -501,8 +501,8 @@ body:not(.home-page) .products .product .add,
 body:not(.home-page) .products .product .btn,
 body:not(.home-page) .kit-add,
 body:not(.home-page) .page-search-row .btn {
-  background: #b89a68 !important;
-  border-color: #b89a68 !important;
+  background: #c9b18b !important;
+  border-color: #c9b18b !important;
   color: #111 !important;
 }
 body.home-page .home-product-add:hover,
@@ -532,7 +532,7 @@ body:not(.home-page) .faq-answer {
   color: #c2bbb0 !important;
 }
 body:not(.home-page) .policy a,
-body:not(.home-page) .results .result-type { color: #b89a68 !important; }
+body:not(.home-page) .results .result-type { color: #c9b18b !important; }
 body.perfume-detail-page .content-section:nth-of-type(2),
 body.perfume-detail-page .content-section:nth-of-type(3) {
   background: #111 !important;
@@ -551,7 +551,7 @@ header, .site-header, footer {
   border-color: #29251f !important;
 }
 footer, footer .footer-brand { color: #aaa49a !important; }
-footer a, footer .footer-links a { color: #b89a68 !important; }
+footer a, footer .footer-links a { color: #c9b18b !important; }
 @media (max-width: 720px) {
   body.home-page .home-pathways,
   body.home-page .home-featured { padding-inline: 15px; }
@@ -567,7 +567,7 @@ footer a, footer .footer-links a { color: #b89a68 !important; }
   --santino-paper-muted: #242424;
   --santino-paper-ink: #eeeae2;
   --santino-paper-muted-ink: #aaa49a;
-  --santino-gold: #b89a68;
+  --santino-gold: #c9b18b;
   --santino-gold-deep: #a88a5b;
   --santino-rule: rgba(184,154,104,.22);
 }
@@ -615,7 +615,7 @@ body.home-page .home-pathway-action,
 body.home-page .home-featured .eyebrow,
 body:not(.home-page) .section .eyebrow,
 body:not(.home-page) .full-size-section .eyebrow {
-  color: #b89a68 !important;
+  color: #c9b18b !important;
 }
 body.home-page .home-pathway:hover,
 body.home-page .home-product-card:hover,
@@ -640,9 +640,9 @@ body:not(.home-page) .products .product .btn,
 body:not(.home-page) .kit-add,
 body:not(.home-page) .page-search-row .btn,
 body:not(.home-page) .results .result-card .btn {
-  background: #b89a68 !important;
+  background: #c9b18b !important;
   color: #111 !important;
-  border-color: #b89a68 !important;
+  border-color: #c9b18b !important;
 }
 body:not(.home-page) .policy,
 body.perfume-detail-page .product-layout,
@@ -665,7 +665,7 @@ body.perfume-detail-page .content-section p {
 body:not(.home-page) .policy a,
 body:not(.home-page) .results .result-type,
 body:not(.home-page) .faq-section .eyebrow {
-  color: #b89a68 !important;
+  color: #c9b18b !important;
 }
 body:not(.home-page) .faq-section,
 body:not(.home-page) .faq-section .section-head h2,
@@ -680,7 +680,7 @@ body:not(.home-page) .faq-answer {
   background-color: #111 !important;
 }
 .site-promo-banner strong,
-.home-offer-link { color: #b89a68 !important; }
+.home-offer-link { color: #c9b18b !important; }
 @media (max-width:720px) {
   body.home-page .home-pathways,
   body.home-page .home-featured { padding-inline: 15px; }
@@ -746,9 +746,9 @@ body:not(.home-page) .page-search input {
 }
 body:not(.home-page) .origin-filter button[aria-pressed="true"],
 body:not(.home-page) [data-full-origin-filter][aria-pressed="true"] {
-  background: #b89a68 !important;
+  background: #c9b18b !important;
   color: #111 !important;
-  border-color: #b89a68 !important;
+  border-color: #c9b18b !important;
 }
 body:not(.home-page) .products .product,
 body:not(.home-page) .kit-card,
@@ -800,8 +800,8 @@ body:not(.home-page) .products .product .btn,
 body:not(.home-page) .kit-add,
 body:not(.home-page) .page-search-row .btn,
 body:not(.home-page) .results .result-card .btn {
-  background: #b89a68 !important;
-  border-color: #b89a68 !important;
+  background: #c9b18b !important;
+  border-color: #c9b18b !important;
   color: #111 !important;
 }
 body:not(.home-page) .faq-section,
@@ -1036,35 +1036,632 @@ body.perfume-detail-page .detail-decant-notice {
   .kit-product-img{width:58px !important}
 }
 
-/* Etapa 1 — interações preservadas sem ocultar conteúdo da página. */
-.santino-site-header .santino-header-shell,
+
+/* SANTINO — Etapa 1: paleta equilibrada e hierarquia cromática global. */
+:root {
+  --santino-ink: #11110f;
+  --santino-ink-soft: #1a1916;
+  --santino-paper: #1a1916;
+  --santino-paper-raised: #24211c;
+  --santino-paper-muted: #302b23;
+  --santino-paper-ink: #f3eadb;
+  --santino-paper-muted-ink: #b9b0a2;
+  --santino-gold: #c9b18b;
+  --santino-gold-deep: #8a6b3e;
+  --santino-rule: rgba(226, 230, 234, .12);
+}
+
+html,
+body {
+  background: #11110f !important;
+  color: #f3eadb !important;
+}
+
+body:not(.home-page) main {
+  background: #11110f !important;
+  color: #f3eadb !important;
+}
+
+body:not(.home-page) main > .hero,
+body:not(.home-page) main > .section,
+body:not(.home-page) main > .section:not(.faq-section),
+body:not(.home-page) main > .full-size-section,
+body:not(.home-page) main > .kit-grid,
+body:not(.home-page) main > .page-search,
+body:not(.home-page) .section:not(.faq-section),
+body:not(.home-page) .full-size-section,
+body:not(.home-page) .kit-grid,
+body:not(.home-page) .page-search {
+  background-color: #1a1916 !important;
+  border-color: #39352f !important;
+  color: #f3eadb !important;
+}
+
+body:not(.home-page) .products .product,
+body:not(.home-page) .kit-card,
+body:not(.home-page) .results .result-card,
+body:not(.home-page) .policy,
+body:not(.home-page) .policy:nth-of-type(odd),
+body:not(.home-page) .policy:nth-of-type(even) {
+  background: #24211c !important;
+  border-color: #39352f !important;
+  color: #f3eadb !important;
+  box-shadow: 0 7px 22px rgba(0, 0, 0, .20) !important;
+}
+
+body:not(.home-page) .kit-product,
+body:not(.home-page) .info-details,
+body:not(.home-page) .detail-item,
+body:not(.home-page) .note-card,
+body:not(.home-page) .detail-highlight,
+body:not(.home-page) .usage-chip,
+body:not(.home-page) .referral-box {
+  background: #1d1a16 !important;
+  border-color: #39352f !important;
+  color: #f3eadb !important;
+}
+
+body:not(.home-page) .products .product h3,
+body:not(.home-page) .products .product-detail-link h3,
+body:not(.home-page) .products .price,
+body:not(.home-page) .kit-card h2,
+body:not(.home-page) .kit-card h3,
+body:not(.home-page) .results .result-card h3,
+body:not(.home-page) .policy h2,
+body:not(.home-page) .policy strong,
+body.perfume-detail-page .summary h1,
+body.perfume-detail-page .content-section h2,
+body.perfume-detail-page .content-section h3,
+body.perfume-detail-page .content-section p {
+  color: #f3eadb !important;
+}
+
+body:not(.home-page) .section-head p,
+body:not(.home-page) .collection-heading p,
+body:not(.home-page) .intro,
+body:not(.home-page) .card-meta,
+body:not(.home-page) .kit-desc,
+body:not(.home-page) .kit-brand,
+body:not(.home-page) .kit-note-short,
+body:not(.home-page) .policy p,
+body:not(.home-page) .faq-answer,
+body:not(.home-page) .bottom-note,
+body.perfume-detail-page .summary .description,
+body.perfume-detail-page .summary .stock-note {
+  color: #b9b0a2 !important;
+}
+
+.eyebrow,
+body.home-page .home-explore-kicker,
+body.home-page .home-recommended .eyebrow,
+body.home-page .home-recommended-heading .eyebrow,
+body:not(.home-page) .section .eyebrow,
+body:not(.home-page) .full-size-section .eyebrow,
+body:not(.home-page) .kit-label,
+body:not(.home-page) .product-brand-name,
+body:not(.home-page) .product-brandline .product-brand,
+body:not(.home-page) .product-origin-tag,
+body:not(.home-page) .product-concentration-tag,
+body:not(.home-page) .note-card strong,
+body:not(.home-page) .note-fact strong,
+body:not(.home-page) .note-stage strong,
+body:not(.home-page) .detail-highlight span,
+body:not(.home-page) .usage-chip span,
+body:not(.home-page) .accord-title,
+body:not(.home-page) .results .result-type {
+  color: #b9b0a2 !important;
+}
+
+body:not(.home-page) .breadcrumbs a,
+body:not(.home-page) .details-link,
+body:not(.home-page) .policy a,
+body:not(.home-page) footer a,
+body:not(.home-page) footer .footer-links a,
+body.home-page .home-recommended .recommended-action,
+body.home-page .home-recommended .recommended-meta,
+body.home-page .home-kits-all,
+body.home-page .home-kit-card > span,
+body.home-page .home-kit-card b {
+  color: #c5bcad !important;
+}
+
+body:not(.home-page) .faq-section,
+body:not(.home-page) .faq-list,
+body:not(.home-page) .faq-item {
+  border-color: #39352f !important;
+}
+body:not(.home-page) .faq-section .section-head h2,
+body:not(.home-page) .faq-item summary {
+  color: #f3eadb !important;
+}
+
+body:not(.home-page) .origin-filter,
+body:not(.home-page) .collection-controls,
+body:not(.home-page) .page-search,
+body:not(.home-page) .page-search-row,
+body:not(.home-page) .site-search {
+  border-color: #39352f !important;
+}
+body:not(.home-page) .origin-filter button,
+body:not(.home-page) .collection-controls select,
+body:not(.home-page) .page-search input,
+body:not(.home-page) .site-search input,
+body:not(.home-page) .control select,
+body:not(.home-page) .variants select {
+  background: #171512 !important;
+  border-color: #39352f !important;
+  color: #f3eadb !important;
+}
+body:not(.home-page) .origin-filter button:not([aria-pressed="true"]) {
+  color: #c5bcad !important;
+}
+body:not(.home-page) .origin-filter button[aria-pressed="true"],
+body:not(.home-page) [data-full-origin-filter][aria-pressed="true"],
+body:not(.home-page) .catalog-tab[aria-pressed="true"] {
+  background: #c9b18b !important;
+  border-color: #c9b18b !important;
+  color: #171512 !important;
+}
+
+#products .volume-trigger,
+#fullSizeProducts .full-size-product .volume-trigger,
+#products .quantity-stepper,
+#fullSizeProducts .full-size-product .quantity-stepper,
+#products .volume-menu,
+#fullSizeProducts .full-size-product .volume-menu {
+  background: #171512 !important;
+  border-color: #39352f !important;
+  color: #f3eadb !important;
+}
+#products .volume-chevron,
+#fullSizeProducts .full-size-product .volume-chevron,
+#products .quantity-stepper button,
+#fullSizeProducts .full-size-product .quantity-stepper button {
+  color: #c5bcad !important;
+}
+#products .volume-option[aria-pressed="true"],
+#fullSizeProducts .full-size-product .volume-option[aria-pressed="true"] {
+  background: #39352f !important;
+  color: #f3eadb !important;
+}
+
+body.perfume-detail-page .product-layout {
+  background: #1a1916 !important;
+  border-color: #39352f !important;
+}
+body.perfume-detail-page .summary {
+  background: #24211c !important;
+  border-color: #39352f !important;
+}
+body.perfume-detail-page .content-section,
+body.perfume-detail-page .content-section:nth-of-type(2),
+body.perfume-detail-page .content-section:nth-of-type(3) {
+  background: #1a1916 !important;
+  border-color: #39352f !important;
+  color: #f3eadb !important;
+}
+body.perfume-detail-page .detail-highlight,
+body.perfume-detail-page .usage-chip {
+  background: #24211c !important;
+  border-color: #39352f !important;
+}
+body.perfume-detail-page .detail-highlight strong,
+body.perfume-detail-page .detail-item span,
+body.perfume-detail-page .note-card span {
+  color: #f1ece3 !important;
+}
+
+body.home-page {
+  background: #11110f !important;
+}
+body.home-page .home-recommended .recommended-card,
+body.home-page .home-decant-promo,
+body.home-page .home-benefit-card,
+body.home-page .home-kit-card,
+body.home-page .home-kits {
+  background: #1d1a16 !important;
+  border-color: #39352f !important;
+  color: #f3eadb !important;
+}
+body.home-page .home-recommended .recommended-card strong,
+body.home-page .home-decant-promo h2,
+body.home-page .home-benefit-card h3,
+body.home-page .home-kit-card strong,
+body.home-page .home-kits-head h2 {
+  color: #f3eadb !important;
+}
+body.home-page .home-recommended .recommended-meta,
+body.home-page .home-recommended-heading > p,
+body.home-page .home-decant-promo p,
+body.home-page .home-benefit-copy p,
+body.home-page .home-benefit-copy li,
+body.home-page .home-kit-card p {
+  color: #b9b0a2 !important;
+}
+body.home-page .home-recommended .recommended-action,
+body.home-page .home-benefit-copy > a,
+body.home-page .home-decant-promo > a:not(.home-full-bottle-primary) {
+  color: #e5ddd0 !important;
+}
+body.home-page .home-full-bottle-secondary {
+  background: #24211c !important;
+  border-color: #6a5a43 !important;
+  color: #f3eadb !important;
+}
+body.home-page .home-full-bottle-secondary:hover {
+  background: #302b23 !important;
+  border-color: #8a785e !important;
+}
+body.home-page .home-full-bottle-primary,
+body.home-page .home-product-add {
+  background: #c9b18b !important;
+  border-color: #c9b18b !important;
+  color: #171512 !important;
+}
+
+.santino-site-header {
+  background: rgba(16, 21, 27, .97) !important;
+  border-bottom-color: rgba(226, 230, 234, .12) !important;
+}
+.santino-site-header .santino-header-shell {
+  transition: padding .22s ease;
+}
+.santino-site-header.is-compact .santino-header-shell {
+  padding-top: 6px;
+}
+.santino-header-icon {
+  border-color: #39352f !important;
+  color: #c5bcad !important;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .16s ease !important;
+}
+.santino-header-icon:hover {
+  background: #24211c !important;
+  border-color: #76664e !important;
+  color: #f3eadb !important;
+}
+.santino-header-cart .cart-count {
+  background: #39352f !important;
+  border-color: #11110f !important;
+  color: #f3eadb !important;
+}
+.santino-menu-button[aria-expanded="true"] {
+  background: #39352f !important;
+  border-color: #76664e !important;
+  color: #f3eadb !important;
+}
+.santino-category-nav a {
+  color: #b9b0a2 !important;
+}
+.santino-category-nav a:hover,
+.santino-category-nav a[aria-current="page"] {
+  color: #f3eadb !important;
+}
+.santino-category-nav a[aria-current="page"] {
+  border-bottom-color: #c9b18b !important;
+}
+
+.santino-menu-panel {
+  background: linear-gradient(180deg, #1d1a16 0%, #141a21 100%) !important;
+  border-left-color: #39352f !important;
+}
+.santino-menu-head,
+.santino-menu-group {
+  border-color: #39352f !important;
+}
+.santino-menu-brand small,
+.santino-menu-link svg,
+.santino-menu-footer,
+.santino-menu-footer strong,
+.santino-menu-footer span {
+  color: #b9b0a2 !important;
+}
+.santino-menu-close {
+  background: #24211c !important;
+  border-color: #39352f !important;
+  color: #f1ece3 !important;
+}
+.santino-menu-link {
+  color: #f1ece3 !important;
+}
+.santino-menu-link:hover,
+.santino-menu-link[aria-current="page"] {
+  background: #302b23 !important;
+  border-color: #5b4a31 !important;
+  color: #fff !important;
+}
+.santino-menu-link .santino-menu-count {
+  background: #39352f !important;
+  color: #f3eadb !important;
+}
+
+.santino-global-cart-panel {
+  background: #1a1916 !important;
+  border-left-color: #39352f !important;
+  color: #f3eadb !important;
+}
+.santino-global-cart-head,
+.santino-global-cart-footer {
+  border-color: #39352f !important;
+}
+.santino-global-cart-kicker,
+.santino-global-cart-goal p,
+.santino-global-cart-goal-meta,
+.santino-global-cart-empty > span,
+.santino-global-cart-summary > div,
+.santino-global-cart-note {
+  color: #b9b0a2 !important;
+}
+.santino-global-cart-goal {
+  background: #24211c !important;
+  border-color: #39352f !important;
+}
+.santino-global-cart-track {
+  background: #39352f !important;
+}
+.santino-global-cart-empty strong,
+.santino-global-cart-product > strong,
+.santino-global-cart-actions span,
+.santino-global-cart-summary strong,
+.santino-global-cart-summary .santino-global-cart-total,
+.santino-global-cart-summary .santino-global-cart-total strong {
+  color: #f3eadb !important;
+}
+.santino-global-cart-item,
+.santino-global-cart-head {
+  border-color: #39352f !important;
+}
+.santino-global-cart-item-price {
+  color: #e5ddd0 !important;
+}
+.santino-global-cart-actions button {
+  border-color: #51483b !important;
+  color: #e5ddd0 !important;
+}
+.santino-global-cart-actions button:last-child {
+  color: #b9b0a2 !important;
+}
+.santino-global-cart-close {
+  border-color: #51483b !important;
+  color: #f1ece3 !important;
+}
+.santino-global-cart-empty-actions a {
+  border-color: #596572 !important;
+  color: #f1ece3 !important;
+}
+.santino-global-cart-empty-actions a:first-child,
+.santino-global-cart-checkout {
+  background: #c9b18b !important;
+  border-color: #c9b18b !important;
+  color: #171512 !important;
+}
+.santino-global-cart-empty-actions a:first-child:hover,
+.santino-global-cart-checkout:hover {
+  background: #d7bd91 !important;
+}
+.santino-global-cart-toast {
+  background: #f1ece3 !important;
+  color: #1a1916 !important;
+}
+
+footer,
+body.home-page footer,
+body:not(.home-page) footer {
+  background: #11110f !important;
+  border-top-color: #39352f !important;
+  color: #b9b0a2 !important;
+}
+footer a,
+footer .footer-links a {
+  color: #c5bcad !important;
+}
+footer a:hover,
+footer .footer-links a:hover {
+  color: #d9bd91 !important;
+}
+
 .santino-site-header .santino-header-top,
 .santino-site-header .santino-header-search,
 .santino-site-header .santino-category-nav {
   transition: padding .22s ease, margin .22s ease, min-height .22s ease, height .22s ease;
 }
-.santino-site-header.is-compact .santino-header-shell { padding-top: 6px; }
 @media (min-width: 721px) {
-  .santino-site-header.is-compact .santino-category-nav { min-height: 40px; margin-top: 5px; }
-  .santino-site-header.is-compact .santino-category-nav a { min-height: 39px; }
-  .santino-site-header.is-compact .santino-header-icon { width: 39px; height: 39px; min-width: 39px; }
+  .santino-site-header.is-compact .santino-category-nav {
+    min-height: 40px;
+    margin-top: 5px;
+  }
+  .santino-site-header.is-compact .santino-category-nav a {
+    min-height: 39px;
+  }
+  .santino-site-header.is-compact .santino-header-icon {
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
+  }
 }
 @media (max-width: 720px) {
-  .santino-site-header.is-compact .santino-header-shell { padding: 5px 14px 0; }
-  .santino-site-header.is-compact .santino-header-top { min-height: 38px; }
-  .santino-site-header.is-compact .santino-header-icon { width: 36px; height: 36px; min-width: 36px; }
-  .santino-site-header.is-compact .santino-header-search { height: 38px; margin-top: 5px; }
-  .santino-site-header.is-compact .santino-category-nav { min-height: 39px; margin-top: 4px; }
-  .santino-site-header.is-compact .santino-category-nav a { min-height: 38px; }
+  .santino-site-header.is-compact .santino-header-shell {
+    padding: 5px 14px 0;
+  }
+  .santino-site-header.is-compact .santino-header-top {
+    min-height: 38px;
+  }
+  .santino-site-header.is-compact .santino-header-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+  .santino-site-header.is-compact .santino-header-search {
+    height: 38px;
+    margin-top: 5px;
+  }
+  .santino-site-header.is-compact .santino-category-nav {
+    min-height: 39px;
+    margin-top: 4px;
+  }
+  .santino-site-header.is-compact .santino-category-nav a {
+    min-height: 38px;
+  }
 }
-.santino-scroll-progress { position: fixed; inset: 0 0 auto; z-index: 1100; height: 2px; overflow: hidden; background: rgba(220,225,230,.13); pointer-events: none; }
-.santino-scroll-progress span { display: block; width: 100%; height: 100%; background: #c9b18b; transform: scaleX(0); transform-origin: left center; }
-:where(.santino-header-icon,.santino-menu-close,.santino-menu-link,.btn,.add,.kit-add,.add-button,.home-full-bottle-actions a,.santino-global-cart-checkout,.santino-global-cart-actions button):active { transform: translateY(1px) scale(.985); }
-.toast[style*="block"] { animation: santinoToastIn .22s ease both; }
-@keyframes santinoToastIn { from { opacity: 0; transform: translate(-50%,8px); } to { opacity: 1; transform: translate(-50%,0); } }
+
+.santino-scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1100;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(220, 225, 230, .13);
+  pointer-events: none;
+}
+.santino-scroll-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #c9b18b;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+:where(
+  .santino-header-icon,
+  .santino-menu-close,
+  .santino-menu-link,
+  .btn,
+  .add,
+  .kit-add,
+  .add-button,
+  .home-full-bottle-actions a,
+  .santino-global-cart-checkout,
+  .santino-global-cart-actions button
+):active {
+  transform: translateY(1px) scale(.985);
+}
+
+.toast[style*="block"] {
+  animation: santinoToastIn .22s ease both;
+}
+@keyframes santinoToastIn {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
- .santino-site-header .santino-header-shell,.santino-site-header .santino-header-top,.santino-site-header .santino-header-search,.santino-site-header .santino-category-nav,.santino-scroll-progress span { transition:none!important; }
- .santino-scroll-progress span { will-change:auto; }
- :where(.santino-header-icon,.santino-menu-close,.santino-menu-link,.btn,.add,.kit-add,.add-button,.home-full-bottle-actions a,.santino-global-cart-checkout,.santino-global-cart-actions button):active { transform:none; }
- .toast[style*="block"] { animation:none; }
+  .santino-site-header .santino-header-shell,
+  .santino-site-header .santino-header-top,
+  .santino-site-header .santino-header-search,
+  .santino-site-header .santino-category-nav,
+  .santino-scroll-progress span {
+    transition: none !important;
+  }
+.santino-scroll-progress span {
+    will-change: auto;
+  }
+  :where(
+    .santino-header-icon,
+    .santino-menu-close,
+    .santino-menu-link,
+    .btn,
+    .add,
+    .kit-add,
+    .add-button,
+    .home-full-bottle-actions a,
+    .santino-global-cart-checkout,
+    .santino-global-cart-actions button
+  ):active {
+    transform: none;
+  }
+  .toast[style*="block"] {
+    animation: none;
+  }
+}
+
+
+/* Etapa 1 — neutraliza ações informativas e detalhes que ainda herdavam dourado. */
+body.home-page .home-benefits-float {
+  background: #24211c !important;
+  border-color: #5b4a31 !important;
+  color: #f1ece3 !important;
+}
+body.home-page .home-benefits-float:hover {
+  background: #302b23 !important;
+  color: #fff !important;
+}
+body.home-page .home-benefit-rate {
+  color: #f3eadb !important;
+}
+body.home-page .home-benefit-rate span,
+body.home-page .home-benefits > .eyebrow {
+  color: #b9b0a2 !important;
+}
+body.home-page .home-benefit-copy > a {
+  background: #252f39 !important;
+  border-color: #5b4a31 !important;
+  color: #f1ece3 !important;
+}
+body.home-page .home-benefit-copy > a:hover {
+  background: #39352f !important;
+  border-color: #76664e !important;
+  color: #fff !important;
+}
+
+.santino-header-search {
+  background: #171512 !important;
+  border-color: #39352f !important;
+}
+.santino-header-search button {
+  color: #c5bcad !important;
+}
+.service-strip strong,
+.trust-strip span,
+.full-size-mark {
+  color: #c5bcad !important;
+}
+.full-size-mark {
+  border-color: #39352f !important;
+}
+.share-referral {
+  background: #24211c !important;
+  border-color: #51483b !important;
+  color: #e5ddd0 !important;
+}
+.share-referral:hover {
+  background: #302b23 !important;
+  border-color: #76664e !important;
+}
+
+.santino-whatsapp-float {
+  border-color: rgba(220, 225, 230, .25) !important;
+  color: #f1ece3 !important;
+}
+.santino-whatsapp-float:hover {
+  background: #39352f !important;
+  color: #fff !important;
+}
+.santino-cart-flight {
+  border-color: #8a785e !important;
+  box-shadow: 0 9px 25px #0009, 0 0 0 4px rgba(133, 145, 156, .14) !important;
+}
+@keyframes santinoCartPulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.16); filter: drop-shadow(0 0 7px rgba(133, 145, 156, .58)); }
+  100% { transform: scale(1); }
+}
+
+
+/* Tokens legados preservados na paleta original SANTINO. */
+:root {
+  --black: #11110f;
+  --black-soft: #1a1916;
+  --panel: #24211c;
+  --cream: #f3eadb;
+  --beige: #c9b18b;
+  --muted: #b9b0a2;
+  --line: #39352f;
+  --gold-dark: #8a6b3e;
+  --white: #fffaf2;
+  --gold: #c9b18b;
+  --gold-soft: #b9b0a2;
+  --ink: #11110f;
+  --surface: #1a1916;
+  --surface-raised: #24211c;
+  --line-soft: rgba(201, 177, 139, .18);
 }
