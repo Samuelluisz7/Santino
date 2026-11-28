@@ -1660,3 +1660,23 @@ body.home-page .home-benefit-copy > a:hover {
   45% { transform: scale(1.16); filter: drop-shadow(0 0 7px rgba(133, 145, 156, .58)); }
   100% { transform: scale(1); }
 }
+
+
+/* Tokens legados alinhados à nova paleta para os estilos inline das páginas. */
+:root {
+  --black: #10151b;
+  --black-soft: #171d24;
+  --panel: #202831;
+  --cream: #f1eee8;
+  --beige: #b89a68;
+  --muted: #b7bdc3;
+  --line: #303a45;
+  --gold-dark: #876f4d;
+  --white: #f7f5f0;
+  --gold: #b89a68;
+  --gold-soft: #aeb5bc;
+  --ink: #10151b;
+  --surface: #171d24;
+  --surface-raised: #202831;
+  --line-soft: rgba(226, 230, 234, .12);
+}
