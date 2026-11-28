@@ -521,3 +521,64 @@
   window.addEventListener("resize", schedule, { passive: true });
   update();
 })();
+
+
+/* Anima elementos somente quando entram na tela; nunca os oculta antes disso. */
+(function () {
+  "use strict";
+  const reducedMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion || !("IntersectionObserver" in window)) return;
+
+  const selector = [
+    "main > .hero",
+    "main > .home-hero",
+    "main > .section:not(.faq-section)",
+    "main > .home-pathways",
+    "main > .home-featured",
+    "main > .home-kits",
+    "main > .product-layout",
+    "main > .content-section",
+    ".products > .product",
+    ".home-product-grid > .home-product-card",
+    ".home-pathway-grid > .home-pathway",
+    ".home-kit-grid > .home-kit-card",
+    ".results > .result-card",
+    ".kit-grid > .kit-card"
+  ].join(", ");
+
+  const targets = Array.from(new Set(document.querySelectorAll(selector)))
+    .filter(function (element) {
+      return !element.closest("[hidden]") && !element.hasAttribute("hidden");
+    });
+
+  if (!targets.length) return;
+
+  const observer = new IntersectionObserver(function (entries, instance) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      const element = entry.target;
+      const parent = element.parentElement;
+      const siblings = parent
+        ? Array.from(parent.children).filter(function (child) {
+            return child.matches(selector);
+          })
+        : [];
+      const index = Math.max(0, siblings.indexOf(element));
+      element.style.setProperty(
+        "--santino-motion-delay",
+        String(Math.min(index, 4) * 65) + "ms"
+      );
+      element.classList.add("santino-motion-enter");
+      instance.unobserve(element);
+    });
+  }, {
+    root: null,
+    rootMargin: "0px 0px -24px 0px",
+    threshold: 0.06
+  });
+
+  targets.forEach(function (element) {
+    observer.observe(element);
+  });
+})();
