@@ -487,84 +487,37 @@
  updateMenuCount();
 })();
 
-
-/* SANTINO — Etapa 1: interações globais sem dependências externas. */
+/* SANTINO — interações globais sem ocultar seções ou depender de rolagem. */
 (function () {
   "use strict";
-
   const header = document.querySelector(".santino-site-header");
   const progress = document.createElement("div");
-  const progressFill = document.createElement("span");
-
+  const fill = document.createElement("span");
   progress.className = "santino-scroll-progress";
   progress.setAttribute("role", "progressbar");
   progress.setAttribute("aria-label", "Progresso da página");
   progress.setAttribute("aria-valuemin", "0");
   progress.setAttribute("aria-valuemax", "100");
   progress.setAttribute("aria-valuenow", "0");
-  progress.appendChild(progressFill);
+  progress.appendChild(fill);
   document.body.appendChild(progress);
-
-  let frameRequested = false;
-
-  function updateScrollState() {
+  let pending = false;
+  function update() {
     const root = document.documentElement;
-    const scrollTop = window.scrollY || root.scrollTop || 0;
-    const scrollable = Math.max(0, root.scrollHeight - window.innerHeight);
-    const percentage = scrollable > 0
-      ? Math.max(0, Math.min(100, Math.round((scrollTop / scrollable) * 100)))
-      : 0;
-
-    progressFill.style.transform = "scaleX(" + (percentage / 100) + ")";
-    progress.setAttribute("aria-valuenow", String(percentage));
-
-    if (header) header.classList.toggle("is-compact", scrollTop > 40);
-    frameRequested = false;
+    const top = window.scrollY || root.scrollTop || 0;
+    const range = Math.max(0, root.scrollHeight - window.innerHeight);
+    const value = range ? Math.max(0, Math.min(100, Math.round(top / range * 100))) : 0;
+    fill.style.transform = "scaleX(" + (value / 100) + ")";
+    progress.setAttribute("aria-valuenow", String(value));
+    if (header) header.classList.toggle("is-compact", top > 40);
+    pending = false;
   }
-
-  function scheduleScrollUpdate() {
-    if (frameRequested) return;
-    frameRequested = true;
-    window.requestAnimationFrame(updateScrollState);
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    window.requestAnimationFrame(update);
   }
-
-  window.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
-  window.addEventListener("resize", scheduleScrollUpdate, { passive: true });
-  updateScrollState();
-
-  const reduceMotion = window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  if (!reduceMotion && "IntersectionObserver" in window) {
-    const selector = [
-      "main > section:not(.home-explore):not([hidden])",
-      "main > .section:not([hidden])",
-      "main > .full-size-section:not([hidden])",
-      "main > .kit-grid:not([hidden])",
-      "main > .page-search:not([hidden])",
-      "main > .results:not([hidden])",
-      "main > .product-layout:not([hidden])",
-      "main > .content-section:not([hidden])"
-    ].join(", ");
-    const candidates = Array.from(new Set(document.querySelectorAll(selector)));
-
-    if (candidates.length) {
-      const observer = new IntersectionObserver(function (entries, instance) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          instance.unobserve(entry.target);
-        });
-      }, {
-        root: null,
-        rootMargin: "0px 0px -28px 0px",
-        threshold: 0.08
-      });
-
-      candidates.forEach(function (element) {
-        element.classList.add("santino-reveal");
-        observer.observe(element);
-      });
-    }
-  }
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule, { passive: true });
+  update();
 })();
