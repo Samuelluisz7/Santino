@@ -1588,3 +1588,75 @@ footer .footer-links a:hover {
     animation: none;
   }
 }
+
+
+/* Etapa 1 — neutraliza ações informativas e detalhes que ainda herdavam dourado. */
+body.home-page .home-benefits-float {
+  background: #202831 !important;
+  border-color: #4a5662 !important;
+  color: #e2e4e5 !important;
+}
+body.home-page .home-benefits-float:hover {
+  background: #2a333d !important;
+  color: #fff !important;
+}
+body.home-page .home-benefit-rate {
+  color: #f1eee8 !important;
+}
+body.home-page .home-benefit-rate span,
+body.home-page .home-benefits > .eyebrow {
+  color: #aeb5bc !important;
+}
+body.home-page .home-benefit-copy > a {
+  background: #252f39 !important;
+  border-color: #4a5662 !important;
+  color: #e2e4e5 !important;
+}
+body.home-page .home-benefit-copy > a:hover {
+  background: #303a44 !important;
+  border-color: #64707c !important;
+  color: #fff !important;
+}
+
+.santino-header-search {
+  background: #171f27 !important;
+  border-color: #3a4652 !important;
+}
+.santino-header-search button {
+  color: #c3c8cd !important;
+}
+.service-strip strong,
+.trust-strip span,
+.full-size-mark {
+  color: #c3c8cd !important;
+}
+.full-size-mark {
+  border-color: #35404b !important;
+}
+.share-referral {
+  background: #202831 !important;
+  border-color: #46515c !important;
+  color: #d2d6da !important;
+}
+.share-referral:hover {
+  background: #2a333d !important;
+  border-color: #64707c !important;
+}
+
+.santino-whatsapp-float {
+  border-color: rgba(220, 225, 230, .25) !important;
+  color: #e2e4e5 !important;
+}
+.santino-whatsapp-float:hover {
+  background: #303a44 !important;
+  color: #fff !important;
+}
+.santino-cart-flight {
+  border-color: #85919c !important;
+  box-shadow: 0 9px 25px #0009, 0 0 0 4px rgba(133, 145, 156, .14) !important;
+}
+@keyframes santinoCartPulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.16); filter: drop-shadow(0 0 7px rgba(133, 145, 156, .58)); }
+  100% { transform: scale(1); }
+}
