@@ -221,6 +221,7 @@ body:not(.home-page) .results .result-image-fallback{background:transparent!impo
     {id:"full-essencial-sentir",name:"Essencial Sentir",brand:"Natura",category:"Frasco inteiro",terms:"essencial sentir natura"},
     {id:"full-fakhar-black",name:"Fakhar Black",brand:"Lattafa",category:"Frasco inteiro",terms:"fakhar black lattafa"},
     {id:"full-k-max",name:"Natura Kaiak K Max",brand:"Natura Kaiak",category:"Frasco inteiro",terms:"k max kaiak natura"},
+    {id:"le-male",name:"Le Male Le Parfum",brand:"Jean Paul Gaultier",category:"Decant",terms:"le male le parfum jean paul gaultier jpg decant 2 ml 5 ml 10 ml"},
     {id:"full-le-male",name:"Le Male Le Parfum",brand:"Jean Paul Gaultier",category:"Frasco inteiro",terms:"le male le parfum jean paul gaultier jpg"},
     {id:"full-afnan-9pm",name:"9PM",brand:"Afnan",category:"Frasco inteiro",terms:"9pm afnan"},
     {id:"full-asad-bourbon",name:"Asad Bourbon",brand:"Lattafa",category:"Frasco inteiro",terms:"asad bourbon lattafa"},
@@ -271,6 +272,7 @@ body:not(.home-page) .results .result-image-fallback{background:transparent!impo
   "full-essencial-sentir": "https://raw.githubusercontent.com/Samuelluisz7/Santino/main/imagens-perfumes-inteiros/file_000000003d54820e901cd94a92752917.png",
   "full-fakhar-black": "https://raw.githubusercontent.com/Samuelluisz7/Santino/main/imagens-perfumes-inteiros/file_000000007c2c820e8a98545ef64abbd6.png",
   "full-k-max": "https://raw.githubusercontent.com/Samuelluisz7/Santino/main/imagens-perfumes-inteiros/file_0000000013e4820e8ff8293356d8a462.png",
+  "le-male": "https://raw.githubusercontent.com/Samuelluisz7/Santino/main/imagens-perfumes-inteiros/file_0000000090b8820e844f7da009f781b4.png",
   "full-le-male": "https://scale.coolshop-cdn.com/product-media.coolshop-cdn.com/23UC4G/f178d6ad2668454da17223e593c9cbd7.jpg/f/jean-paul-gaultier-le-male-le-parfum-125-ml.jpg",
   "full-afnan-9pm": "https://raw.githubusercontent.com/Samuelluisz7/Santino/main/imagens-perfumes-inteiros/file_00000000570c820ea46a52ef015bee58.png",
   "full-asad-bourbon": "https://raw.githubusercontent.com/Samuelluisz7/Santino/main/imagens-perfumes-inteiros/file_000000000e24820ebf41633b0088e8a3.png",
@@ -338,7 +340,7 @@ body:not(.home-page) .results .result-image-fallback{background:transparent!impo
   }
 
   results.innerHTML = matches.map(function(product){
-    const detailUrl = "produto.html?v=20261128-2&id=" + encodeURIComponent(product.id);
+    const detailUrl = "produto.html?v=20261201-1&id=" + encodeURIComponent(product.id);
     const isDecant = product.category === "Decant";
     const imageFrame = product.image
       ? (isDecant
