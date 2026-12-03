@@ -1473,6 +1473,22 @@ body.santino-gallery-lightbox-open{overflow:hidden!important}
  .santino-lightbox-image{max-width:94vw;max-height:calc(100dvh - 112px)}
 }
 </style>
+
+<style id="full-size-detail-price-scale-adjustment">
+/* Mantém a alteração restrita à página de frascos inteiros. */
+body.full-size-mode .detail-price-stack .reference-price strong{
+  font-size:17px!important;
+}
+body.full-size-mode .detail-price-stack .price:not(.pending){
+  font-size:28.75px!important;
+}
+@media(max-width:720px){
+  body.full-size-mode .detail-price-stack .price:not(.pending){
+    font-size:26.45px!important;
+  }
+}
+</style>
+
 </head>
 <body class="perfume-detail-page">
 <header class="santino-site-header">
