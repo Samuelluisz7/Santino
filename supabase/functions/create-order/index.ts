@@ -1,10 +1,21 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://samuelluisz7.github.io",
-  "Access-Control-Allow-Headers": "authorization, content-type, x-santino-order-token",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const allowedOrigins = new Set([
+  "https://emsantino-1jm.pages.dev",
+  "https://samuelluisz7.github.io",
+]);
+
+function getCorsHeaders(origin: string | null) {
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, content-type, x-santino-order-token",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+  if (origin && allowedOrigins.has(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
+}
 
 type RequestItem = {
   slug?: unknown;
@@ -18,10 +29,10 @@ type RequestBody = {
   items?: RequestItem[];
 };
 
-const json = (body: unknown, status = 200) =>
+const json = (body: unknown, status = 200, origin: string | null = null) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...getCorsHeaders(origin), "Content-Type": "application/json" },
   });
 
 function validText(value: unknown, max: number) {
@@ -29,28 +40,29 @@ function validText(value: unknown, max: number) {
 }
 
 Deno.serve(async (request) => {
-  if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const origin = request.headers.get("Origin");
+  if (request.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(origin) });
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, origin);
 
   const expectedToken = Deno.env.get("SANTINO_ORDER_API_TOKEN");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   if (!expectedToken || !serviceKey || !supabaseUrl) {
-    return json({ error: "order_service_not_configured" }, 503);
+    return json({ error: "order_service_not_configured" }, 503, origin);
   }
   if (request.headers.get("x-santino-order-token") !== expectedToken) {
-    return json({ error: "unauthorized" }, 401);
+    return json({ error: "unauthorized" }, 401, origin);
   }
 
   let body: RequestBody;
   try {
     body = await request.json();
   } catch {
-    return json({ error: "invalid_json" }, 400);
+    return json({ error: "invalid_json" }, 400, origin);
   }
 
   if (!body || !Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) {
-    return json({ error: "invalid_items" }, 400);
+    return json({ error: "invalid_items" }, 400, origin);
   }
 
   const requested = body.items.map((item) => ({
@@ -65,14 +77,14 @@ Deno.serve(async (request) => {
     !validText(item.displayLabel, 120) ||
     !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100
   )) {
-    return json({ error: "invalid_item" }, 400);
+    return json({ error: "invalid_item" }, 400, origin);
   }
 
   const customer = body.customer ?? {};
-  if (customer.name !== undefined && !validText(customer.name, 160)) return json({ error: "invalid_customer_name" }, 400);
-  if (customer.phone !== undefined && !validText(customer.phone, 40)) return json({ error: "invalid_customer_phone" }, 400);
+  if (customer.name !== undefined && !validText(customer.name, 160)) return json({ error: "invalid_customer_name" }, 400, origin);
+  if (customer.phone !== undefined && !validText(customer.phone, 40)) return json({ error: "invalid_customer_phone" }, 400, origin);
   if (customer.note !== undefined && typeof customer.note !== "string" || (typeof customer.note === "string" && customer.note.length > 4000)) {
-    return json({ error: "invalid_customer_note" }, 400);
+    return json({ error: "invalid_customer_note" }, 400, origin);
   }
 
   const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
@@ -89,7 +101,7 @@ Deno.serve(async (request) => {
   );
   const results = await Promise.all(lookups);
   if (results.some((result) => result.error || !result.data || result.data.price_cents === null)) {
-    return json({ error: "item_unavailable" }, 409);
+    return json({ error: "item_unavailable" }, 409, origin);
   }
 
   const lines = results.map((result, index) => {
@@ -119,13 +131,13 @@ Deno.serve(async (request) => {
     subtotal_cents: subtotal,
     shipping_cents: 0,
   }).select("id, status, subtotal_cents, shipping_cents, total_cents").single();
-  if (orderResult.error || !orderResult.data) return json({ error: "order_creation_failed" }, 500);
+  if (orderResult.error || !orderResult.data) return json({ error: "order_creation_failed" }, 500, origin);
 
   const itemResult = await supabase.from("order_items").insert(lines.map(({ line_total_cents: _lineTotal, ...line }) => ({ ...line, order_id: orderResult.data.id })));
   if (itemResult.error) {
     await supabase.from("orders").update({ status: "cancelled" }).eq("id", orderResult.data.id);
-    return json({ error: "order_creation_failed" }, 500);
+    return json({ error: "order_creation_failed" }, 500, origin);
   }
 
-  return json({ order: orderResult.data }, 201);
+  return json({ order: orderResult.data }, 201, origin);
 });
