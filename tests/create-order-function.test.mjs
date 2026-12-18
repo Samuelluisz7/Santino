@@ -25,3 +25,10 @@ test("create-order rejects malformed input and never handles payment", () => {
   assert.match(source, /item_unavailable/);
   assert.doesNotMatch(source, /stripe|mercadopago|payment_intent/i);
 });
+
+test("create-order allows the current Cloudflare host and the legacy GitHub Pages host only", () => {
+  assert.match(source, /https:\/\/emsantino-1jm\.pages\.dev/);
+  assert.match(source, /https:\/\/samuelluisz7\.github\.io/);
+  assert.match(source, /allowedOrigins\.has\(origin\)/);
+  assert.match(source, /Vary.*Origin/);
+});
