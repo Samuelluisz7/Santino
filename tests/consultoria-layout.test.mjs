@@ -24,6 +24,10 @@ test("vitrine desktop usa duas colunas e preserva a proporção da fotografia", 
 
 test("galeria oferece setas acessíveis, contador, teclado e gesto horizontal", () => {
   assert.match(product, /id="galleryMain" tabindex="0" role="region" aria-label="Galeria de fotos do perfume"/);
+  assert.match(product, /id="mainImage" alt="" tabindex="0" role="button" aria-haspopup="dialog"/);
+  assert.match(product, /event.key==="Enter"\|\|event.key===" "/);
+  assert.match(product, /\$\("mainImage"\)\.focus\?\.\(\)/);
+  assert.match(product, /clip-path:inset\(4px\)/);
   assert.match(product, /id="galleryPrevious" type="button" aria-label="Foto anterior"/);
   assert.match(product, /id="galleryNext" type="button" aria-label="Próxima foto"/);
   assert.match(product, /id="galleryCounter" aria-live="polite"/);
