@@ -72,7 +72,7 @@ test("shared cart labels the displayed amount as products only, exposes copy, an
   assert.match(sharedCart, /Frete desconhecido não é gratuito/);
   assert.match(sharedCart, /Enviar pedido para conferência/);
   assert.match(sharedCart, /Copiar pedido/);
-  assert.match(sharedCart, /function summarizeDecantDemand\\(items\\)/);
+  assert.match(sharedCart, /function summarizeDecantDemand\(items\)/);
   assert.match(sharedCart, /window\\.SANTINO_ORDER_HELPERS/);
   assert.match(sharedCart, /function buildGlobalCartMessage\\(items, delivery\\)/);
   assert.match(sharedCart, /function copyGlobalCartOrder\\(\\)/);
@@ -133,5 +133,5 @@ test("cart requires a neighborhood or CEP before sending and keeps copy availabl
   assert.match(sharedCart, /window\.SANTINO_ORDER_HELPERS/);
   assert.doesNotMatch(sharedCart, /GLOBAL_CART_HIGH_VOLUME_ML/);
   assert.doesNotMatch(sharedCart, /group\.totalMl > 100/);
-  assert.match(sharedCart, /Frete e prazo: não cotados/);
+  assert.match(orderHelperSource, /Frete e prazo: não cotados/);
 });

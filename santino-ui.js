@@ -182,7 +182,7 @@
     const type = globalCartRoot.querySelector("#santinoGlobalCartDeliveryType");
     const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
     if (!type || !input || type.value !== "other") return;
-    const digits = input.value.replace(/\\D/g, "").slice(0, 8);
+    const digits = input.value.split("").filter(function (character) { return character >= "0" && character <= "9"; }).join("").slice(0, 8);
     input.value = digits.length > 5 ? digits.slice(0, 5) + "-" + digits.slice(5) : digits;
   }
 

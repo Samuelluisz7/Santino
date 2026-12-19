@@ -34,13 +34,13 @@
       if (!value) {
         return { valid: false, error: "Informe o bairro para entrega em Viçosa." };
       }
-      if (value.length > 80 || /[\\r\\n]/.test(value)) {
+      if (value.length > 80 || value.includes(String.fromCharCode(10)) || value.includes(String.fromCharCode(13))) {
         return { valid: false, error: "Informe um bairro válido, com até 80 caracteres." };
       }
       return { valid: true, type: "vicosa", label: "Bairro (Viçosa)", value: value };
     }
     if (type === "other") {
-      const digits = value.replace(/\\D/g, "");
+      const digits = value.split("").filter(function (character) { return character >= "0" && character <= "9"; }).join("");
       if (digits.length !== 8) {
         return { valid: false, error: "Informe um CEP com 8 números para calcular o envio." };
       }
