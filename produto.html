@@ -1520,6 +1520,7 @@ body.full-size-mode .detail-price-stack .price:not(.pending){
 #olfactorySection .note-visual-bottle{background:#050505!important}
 #olfactorySection .note-visual-bottle img{
  border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;
+ clip-path:inset(4px);transform:scale(1.04);
 }
 #olfactorySection .note-accords{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:flex-start;gap:7px!important}
 #olfactorySection .accord-tag{max-width:100%;white-space:normal;overflow-wrap:anywhere}
@@ -1564,7 +1565,7 @@ body.full-size-mode .detail-price-stack .price:not(.pending){
 </header>
 <main><div class="breadcrumbs"><a id="backCatalog" href="decants.html">← Voltar ao catálogo</a> / <span id="crumbName">Perfume</span></div>
 
-<section class="product-layout"><div class="gallery"><div class="gallery-main" id="galleryMain" tabindex="0" role="region" aria-label="Galeria de fotos do perfume"><img id="mainImage" alt="" decoding="async"><div class="gallery-fallback" id="galleryFallback">Imagem indisponível</div><button class="gallery-nav gallery-nav-prev" id="galleryPrevious" type="button" aria-label="Foto anterior" hidden><span aria-hidden="true">‹</span></button><button class="gallery-nav gallery-nav-next" id="galleryNext" type="button" aria-label="Próxima foto" hidden><span aria-hidden="true">›</span></button><span class="gallery-counter" id="galleryCounter" aria-live="polite" hidden>1/1</span></div><div class="gallery-thumbs" id="galleryThumbs" aria-label="Mais fotos do perfume"></div><p class="gallery-caption" id="galleryCaption">Foto do frasco do perfume</p><div class="comparison-gallery reference-gallery" id="comparisonGallery" hidden><figure><div class="comparison-gallery-label">Referência olfativa · não incluída na venda</div><div class="comparison-gallery-photo"><img id="referenceComparisonImage" alt="" decoding="async" referrerpolicy="no-referrer"><span class="comparison-image-missing">Foto da referência indisponível</span></div><figcaption class="comparison-gallery-name" id="referenceComparisonCaption"></figcaption></figure></div></div>
+<section class="product-layout"><div class="gallery"><div class="gallery-main" id="galleryMain" tabindex="0" role="region" aria-label="Galeria de fotos do perfume"><img id="mainImage" alt="" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ampliar foto do perfume" decoding="async"><div class="gallery-fallback" id="galleryFallback">Imagem indisponível</div><button class="gallery-nav gallery-nav-prev" id="galleryPrevious" type="button" aria-label="Foto anterior" hidden><span aria-hidden="true">‹</span></button><button class="gallery-nav gallery-nav-next" id="galleryNext" type="button" aria-label="Próxima foto" hidden><span aria-hidden="true">›</span></button><span class="gallery-counter" id="galleryCounter" aria-live="polite" hidden>1/1</span></div><div class="gallery-thumbs" id="galleryThumbs" aria-label="Mais fotos do perfume"></div><p class="gallery-caption" id="galleryCaption">Foto do frasco do perfume</p><div class="comparison-gallery reference-gallery" id="comparisonGallery" hidden><figure><div class="comparison-gallery-label">Referência olfativa · não incluída na venda</div><div class="comparison-gallery-photo"><img id="referenceComparisonImage" alt="" decoding="async" referrerpolicy="no-referrer"><span class="comparison-image-missing">Foto da referência indisponível</span></div><figcaption class="comparison-gallery-name" id="referenceComparisonCaption"></figcaption></figure></div></div>
 <div class="summary"><div class="eyebrow" id="categoryLabel">Fragrância</div><h1 id="productName">Carregando perfume…</h1><div class="brand-line" id="productBrand"></div><div class="product-meta" id="productMeta"></div><p class="description" id="productDescription"></p><p class="authenticity-note" id="authenticityNote">Fragrância original · selo de originalidade SANTINO</p>
 <div class="detail-highlights" aria-label="Resumo da fragrância">
   <div class="detail-highlight detail-occasion"><span>Ocasião indicada</span><strong id="highlightOccasion"></strong></div>
@@ -2218,6 +2219,9 @@ if(gallery.length){
  $("galleryCaption").textContent=isFull?(gallery.length>1?"Toque nas miniaturas para ver outras fotos.":"Foto do frasco inteiro"): "Imagem de referência da fragrância. O produto vendido é o decant SANTINO em mini frasco.";
  $("galleryThumbs").innerHTML=gallery.length>1?gallery.map((src,index)=>'<button type="button" class="thumb" data-gallery-index="'+index+'" aria-pressed="'+(index===0?'true':'false')+'" aria-label="'+(index===0?(isFull?'Foto padrão do catálogo':'Foto padrão do decant SANTINO'):'Ver foto complementar '+index)+'"><img src="'+escapeHTML(src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>').join(""):"";
  $("galleryThumbs").querySelectorAll("[data-gallery-index]").forEach(button=>button.addEventListener("click",()=>selectGallery(Number(button.dataset.galleryIndex))));
+ $("mainImage").addEventListener("keydown",event=>{
+  if(event.key==="Enter"||event.key===" "){event.preventDefault();openGalleryLightbox();}
+ });
  $("galleryPrevious").addEventListener("click",()=>stepMainGallery(-1));
  $("galleryNext").addEventListener("click",()=>stepMainGallery(1));
  const galleryMain=$("galleryMain");
@@ -2412,6 +2416,7 @@ function selectGallery(index){
  $("mainImage").alt=isFull
   ?product.name+" — "+(index===0?"foto padrão do catálogo":"foto complementar "+index)
   :product.name+" — "+(index===0?"foto padrão do decant SANTINO":"foto complementar "+index)+"; volume "+(currentVolume?.ml||"")+" ml";
+ $("mainImage").setAttribute("aria-label","Ampliar foto "+(index+1)+" de "+gallery.length+" — "+product.name);
  $("galleryCaption").textContent=isFull
   ?(index===0?"Foto padrão do catálogo de frascos inteiros":"Foto complementar "+index+" de "+product.name)
   :(index===0?"Foto padrão do decant SANTINO":"Foto complementar "+index+" de "+product.name);
