@@ -2129,7 +2129,7 @@ if(isFull){
   $("volumeSelect").addEventListener("change",()=>{currentVolume=fullVolumes[Number($("volumeSelect").value)]||fullVolumes[0];updatePrice();$("stockNote").textContent=Number.isFinite(currentVolume.price)?"Preço anunciado para "+currentVolume.ml+" ml. A entrega local em Viçosa é combinada no atendimento.":"Preço desta apresentação sob consulta pelo WhatsApp.";});
   updatePrice();
  }else{
-  $("productPrice").textContent=Number.isFinite(fullVolumes[0].price)?money(fullVolumes[0].price):"";
+  $("productPrice").textContent=Number.isFinite(fullVolumes[0].price)?money(fullVolumes[0].price):"Sob consulta";
   $("productPrice").classList.toggle("pending",!Number.isFinite(fullVolumes[0].price));
  }
  $("stockNote").textContent=Number.isFinite(currentVolume?.price??product.price)
