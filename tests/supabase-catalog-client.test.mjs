@@ -98,6 +98,7 @@ test("loads only active Supabase products and maps price cents to the existing s
       concentration: "Eau de Parfum Intense",
       tag: "Importado",
       image: "legacy-image.webp",
+      prices: { 2: 10, 5: 20 },
       volumes: [{ ml: 2, price: 10, referencePrice: 20 }],
     }],
     fullSize: [],
@@ -110,6 +111,7 @@ test("loads only active Supabase products and maps price cents to the existing s
   assert.equal(result.decants[0].name, "Le Male Le Parfum");
   assert.equal(result.decants[0].brand, "Jean Paul Gaultier");
   assert.equal(result.decants[0].image, "https://images.example/le-male-decant.webp");
+  assert.equal(Object.hasOwn(result.decants[0], "prices"), false);
   assert.equal(result.decants[0].concentration, "Eau de Parfum Intense");
   assert.equal(result.decants[0].tag, "Importado");
   assert.deepEqual(
