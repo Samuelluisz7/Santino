@@ -7,6 +7,9 @@ import test from "node:test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const adapterSource = await readFile(path.join(ROOT, "catalog-data.js"), "utf8");
+const decantsPageSource = await readFile(path.join(ROOT, "decants.html"), "utf8");
+const bottlesPageSource = await readFile(path.join(ROOT, "frascos.html"), "utf8");
+const productPageSource = await readFile(path.join(ROOT, "produto.html"), "utf8");
 
 function createCatalog(fetchImpl) {
   const window = { fetch: fetchImpl };
@@ -69,6 +72,7 @@ test("loads only active Supabase products and maps price cents to the existing s
     {
       id: 1, product_id: 52, presentation_type: "decant", display_label: "2 ml",
       volume_ml: 2, price_cents: 1590, price_on_request: false, is_active: true, sort_order: 0,
+      image_url: "https://images.example/le-male-decant.webp",
     },
     {
       id: 2, product_id: 52, presentation_type: "decant", display_label: "5 ml",
@@ -105,7 +109,7 @@ test("loads only active Supabase products and maps price cents to the existing s
   assert.equal(result.decants[0].id, "le-male");
   assert.equal(result.decants[0].name, "Le Male Le Parfum");
   assert.equal(result.decants[0].brand, "Jean Paul Gaultier");
-  assert.equal(result.decants[0].image, "https://images.example/le-male.webp");
+  assert.equal(result.decants[0].image, "https://images.example/le-male-decant.webp");
   assert.equal(result.decants[0].concentration, "Eau de Parfum Intense");
   assert.equal(result.decants[0].tag, "Importado");
   assert.deepEqual(
@@ -176,4 +180,70 @@ test("fails closed when either catalog query fails instead of exposing static in
   assert.match(result.error.message, /HTTP 403/);
   assert.deepEqual(JSON.parse(JSON.stringify(result.decants)), []);
   assert.deepEqual(JSON.parse(JSON.stringify(result.fullSize)), []);
+});
+
+
+test("prefers the presentation-specific variant image over the product fallback image", () => {
+  const catalog = createCatalog(async () => response([]));
+  const mapped = catalog.mapProducts(
+    [{
+      id: 1, slug: "image-priority", name: "Image Priority", image_url: "product.webp",
+      is_active: true,
+    }],
+    [{
+      id: 10, product_id: 1, presentation_type: "decant", volume_ml: 5,
+      price_cents: 1500, price_on_request: false, is_active: true,
+      image_url: "decant.webp",
+    }],
+    [],
+    [],
+  );
+  assert.equal(mapped.decants[0].image, "decant.webp");
+});
+
+test("catalog pages preserve static data if the adapter script did not load", () => {
+  for (const [name, source] of [
+    ["decants.html", decantsPageSource],
+    ["frascos.html", bottlesPageSource],
+    ["produto.html", productPageSource],
+  ]) {
+    assert.match(source, /const catalogAdapter = window\.SANTINO_CATALOG;/, name);
+    assert.match(source, /requested(?:Catalog)?Source\s*===\s*"supabase"/, name);
+    assert.match(source, /source:\s*"static",\s*decants:\s*PRODUCTS,\s*fullSize:\s*FULL_SIZE_PRODUCTS/, name);
+  }
+});
+
+test("product detail displays a consultation state instead of formatting a null price as zero", () => {
+  const updatePriceSource = productPageSource.match(/function updatePrice\(\)\s*\{[\s\S]*?\n\}/);
+  assert.ok(updatePriceSource, "updatePrice() must be present");
+  assert.match(productPageSource, /fullVolumes\[0\]\.price\)\?money\(fullVolumes\[0\]\.price\):"Sob consulta"/);
+  const elements = {
+    productPrice: {
+      textContent: "",
+      pending: false,
+      classList: {
+        toggle(name, enabled) { if (name === "pending") elements.productPrice.pending = enabled; },
+      },
+    },
+    addButton: { textContent: "" },
+    productReferencePrice: { hidden: false, innerHTML: "" },
+  };
+  const context = {
+    currentVolume: { ml: 200, price: null },
+    isFull: true,
+    product: {},
+    money: (value) => "R$ " + Number(value).toFixed(2),
+    $: (id) => elements[id],
+  };
+  vm.runInNewContext(updatePriceSource[0], context);
+  vm.runInNewContext("updatePrice()", context);
+  assert.equal(elements.productPrice.textContent, "Sob consulta");
+  assert.equal(elements.productPrice.pending, true);
+  assert.equal(elements.addButton.textContent, "Consultar pelo WhatsApp");
+
+  context.currentVolume = { ml: 100, price: 206.9 };
+  vm.runInNewContext("updatePrice()", context);
+  assert.equal(elements.productPrice.textContent, "R$ 206.90");
+  assert.equal(elements.productPrice.pending, false);
+  assert.equal(elements.addButton.textContent, "Adicionar 100 ml — R$ 206.90");
 });
