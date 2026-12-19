@@ -11,6 +11,7 @@ const [homeStyles, product] = await Promise.all([
 ]);
 
 test("vitrine desktop usa duas colunas e preserva a proporção da fotografia", () => {
+  assert.match(homeStyles, /width:min\(1120px,calc\(100% - 48px\)\)/);
   assert.match(homeStyles, /@media \(min-width: 901px\)/);
   assert.match(homeStyles, /\.home-explore\s*\{[^}]*display:\s*grid/s);
   assert.match(homeStyles, /grid-template-columns:\s*minmax\(0, \.9fr\) minmax\(0, 1\.1fr\)/);
