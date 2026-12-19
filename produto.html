@@ -2082,10 +2082,30 @@ function renderIngredientNotes(targetId,value){
  ).join("");
 }
 
-const catalogResult = await window.SANTINO_CATALOG.load({ decants: PRODUCTS, fullSize: FULL_SIZE_PRODUCTS });
+const catalogAdapter = window.SANTINO_CATALOG;
+const requestedCatalogSource = window.SANTINO_CATALOG_CONFIG && window.SANTINO_CATALOG_CONFIG.source;
+let catalogResult;
+if (catalogAdapter && typeof catalogAdapter.load === "function") {
+  try {
+    catalogResult = await catalogAdapter.load({ decants: PRODUCTS, fullSize: FULL_SIZE_PRODUCTS });
+  } catch (error) {
+    catalogResult = requestedCatalogSource === "supabase"
+      ? { source: "supabase", decants: [], fullSize: [], error }
+      : { source: "static", decants: PRODUCTS, fullSize: FULL_SIZE_PRODUCTS, error: null };
+  }
+} else if (requestedCatalogSource === "supabase") {
+  catalogResult = {
+    source: "supabase",
+    decants: [],
+    fullSize: [],
+    error: new Error("O módulo do catálogo não foi carregado.")
+  };
+} else {
+  catalogResult = { source: "static", decants: PRODUCTS, fullSize: FULL_SIZE_PRODUCTS, error: null };
+}
 if (catalogResult.source === "supabase") {
-  PRODUCTS.splice(0, PRODUCTS.length, ...catalogResult.decants);
-  FULL_SIZE_PRODUCTS.splice(0, FULL_SIZE_PRODUCTS.length, ...catalogResult.fullSize);
+  PRODUCTS.splice(0, PRODUCTS.length, ...(Array.isArray(catalogResult.decants) ? catalogResult.decants : []));
+  FULL_SIZE_PRODUCTS.splice(0, FULL_SIZE_PRODUCTS.length, ...(Array.isArray(catalogResult.fullSize) ? catalogResult.fullSize : []));
 }
 const catalogLoadError = Boolean(catalogResult.error);
 const params=new URLSearchParams(window.location.search),requestedId=params.get("id")||"";
@@ -2311,7 +2331,20 @@ function selectGallery(index){
   :(index===0?"Foto padrão do decant SANTINO":"Foto complementar "+index+" de "+product.name);
  document.querySelectorAll("[data-gallery-index]").forEach(button=>button.setAttribute("aria-pressed",String(Number(button.dataset.galleryIndex)===index)));
 }
-function updatePrice(){if(!currentVolume)return;$("productPrice").textContent=money(currentVolume.price);$("productPrice").classList.remove("pending");$("addButton").textContent="Adicionar "+currentVolume.ml+" ml — "+money(currentVolume.price);if(isFull){const ref=$("productReferencePrice");const value=Number.isFinite(currentVolume.referencePrice)?currentVolume.referencePrice:product.referencePrice;if(ref){ref.hidden=!Number.isFinite(value);ref.innerHTML=Number.isFinite(value)?'<span>Preço oficial</span><strong><del>'+money(value)+'</del></strong>':'';}}}
+function updatePrice(){
+ if(!currentVolume)return;
+ const hasPrice=Number.isFinite(currentVolume.price);
+ $("productPrice").textContent=hasPrice?money(currentVolume.price):"Sob consulta";
+ $("productPrice").classList.toggle("pending",!hasPrice);
+ $("addButton").textContent=isFull&&!hasPrice
+  ?"Consultar pelo WhatsApp"
+  :"Adicionar "+currentVolume.ml+" ml — "+(hasPrice?money(currentVolume.price):"Sob consulta");
+ if(isFull){
+  const ref=$("productReferencePrice");
+  const value=Number.isFinite(currentVolume.referencePrice)?currentVolume.referencePrice:product.referencePrice;
+  if(ref){ref.hidden=!Number.isFinite(value);ref.innerHTML=Number.isFinite(value)?'<span>Preço oficial</span><strong><del>'+money(value)+'</del></strong>':'';}
+ }
+}
 function readCart(){try{const value=JSON.parse(localStorage.getItem("santino_nobre_cart")||"[]");return Array.isArray(value)?value:[]}catch(e){return []}}
 function addToCart(){
  if(!product)return;
