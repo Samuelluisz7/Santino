@@ -7,18 +7,18 @@ const byId = new Map(review.products.map((product) => [product.id, product]));
 
 test("review export preserves source coverage and every catalog identity", () => {
   assert.deepEqual(review.sourceCounts, {
-    decants: 32,
-    fullBottles: 49,
-    productDetails: 54,
+    decants: 33,
+    fullBottles: 53,
+    productDetails: 59,
   });
-  assert.equal(review.productCount, 54);
-  assert.equal(review.products.length, 54);
+  assert.equal(review.productCount, 59);
+  assert.equal(review.products.length, 59);
   assert.deepEqual(review.needsReviewProductIds, [
     "full-cebolinha",
     "full-nautica-voyage",
     "k-max",
   ]);
-  assert.equal(review.importReadyProductIds.length, 51);
+  assert.equal(review.importReadyProductIds.length, 56);
 });
 
 test("conflicting commercial text is retained by source and excluded from import-ready set", () => {
