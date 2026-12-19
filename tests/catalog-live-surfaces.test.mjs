@@ -114,9 +114,10 @@ test("homepage, search and kits only invoke their live adapters when Supabase is
   assert.match(homepage, /catalog-data\.js[\s\S]*home-featured\.js[\s\S]*home-catalog-live\.js/);
   assert.match(searchPage, /catalog-data\.js[\s\S]*SANTINO_STATIC_SEARCH_INDEX[\s\S]*search-catalog-live\.js/);
   assert.match(kitsPage, /catalog-data\.js[\s\S]*kits-catalog-live\.js[\s\S]*catalogSource === "supabase"/);
-  for (const [name, source] of [["home-catalog-live.js", homeLive], ["search-catalog-live.js", searchLive], ["kits-catalog-live.js", kitsLive]]) {
-    assert.match(source, /source !== "supabase"/, name);
-  }
+  assert.match(homeLive, /source !== "supabase"/);
+  assert.match(searchLive, /source !== "supabase"/);
+  assert.match(kitsPage, /catalogSource === "supabase"/);
+  assert.match(kitsPage, /typeof window\.SANTINO_KITS_CATALOG\.initialize === "function"/);
   assert.match(adapterSource, /const DEFAULT_SOURCE = "static"/);
 });
 
