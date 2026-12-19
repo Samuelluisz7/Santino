@@ -1131,14 +1131,29 @@ function showToast(message){
 }
 async function initializeFullSizeCatalogPage() {
   let catalog;
-  try {
-    catalog = await window.SANTINO_CATALOG.load({ decants: PRODUCTS, fullSize: FULL_SIZE_PRODUCTS });
-  } catch (error) {
-    catalog = { source: "supabase", error };
+  const catalogAdapter = window.SANTINO_CATALOG;
+  const requestedSource = window.SANTINO_CATALOG_CONFIG && window.SANTINO_CATALOG_CONFIG.source;
+  if (catalogAdapter && typeof catalogAdapter.load === "function") {
+    try {
+      catalog = await catalogAdapter.load({ decants: PRODUCTS, fullSize: FULL_SIZE_PRODUCTS });
+    } catch (error) {
+      catalog = requestedSource === "supabase"
+        ? { source: "supabase", decants: [], fullSize: [], error }
+        : { source: "static", decants: PRODUCTS, fullSize: FULL_SIZE_PRODUCTS, error: null };
+    }
+  } else if (requestedSource === "supabase") {
+    catalog = {
+      source: "supabase",
+      decants: [],
+      fullSize: [],
+      error: new Error("O módulo do catálogo não foi carregado.")
+    };
+  } else {
+    catalog = { source: "static", decants: PRODUCTS, fullSize: FULL_SIZE_PRODUCTS, error: null };
   }
   if (catalog.source === "supabase") {
-    PRODUCTS.splice(0, PRODUCTS.length, ...catalog.decants);
-    FULL_SIZE_PRODUCTS.splice(0, FULL_SIZE_PRODUCTS.length, ...catalog.fullSize);
+    PRODUCTS.splice(0, PRODUCTS.length, ...(Array.isArray(catalog.decants) ? catalog.decants : []));
+    FULL_SIZE_PRODUCTS.splice(0, FULL_SIZE_PRODUCTS.length, ...(Array.isArray(catalog.fullSize) ? catalog.fullSize : []));
   }
   if (catalog.error) {
     const message = '<p class="catalog-empty-state" role="alert">Não foi possível carregar o catálogo agora. Atualize a página para tentar novamente.</p>';
