@@ -54,7 +54,7 @@
     const box = document.createElement("div");
     box.className = "empty-state search-alternatives";
     const message = document.createElement("p");
-    message.textContent = "Tente outra grafia, pesquise por uma marca ou navegue diretamente por categoria.";
+    message.textContent = "Nenhuma fragrância encontrada. Tente outra grafia, pesquise por uma marca ou navegue diretamente por categoria.";
     box.append(message);
     const nav = document.createElement("nav");
     nav.setAttribute("aria-label", "Alternativas de busca");
