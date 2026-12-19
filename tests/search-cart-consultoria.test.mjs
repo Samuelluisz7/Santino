@@ -71,4 +71,7 @@ test("shared cart labels the displayed amount as products only, exposes copy, an
   assert.match(sharedCart, /function buildGlobalCartMessage\(items\)/);
   assert.match(sharedCart, /function copyGlobalCartOrder\(\)/);
   assert.match(sharedCart, /navigator\.clipboard\.writeText/);
+  assert.match(sharedCart, /const discount = decantSubtotal >= 80 \? decantSubtotal \* 0\.10 : 0/);
+  assert.match(sharedCart, /item\.category === "Decant" && typeof item\.price === "number"/);
+  assert.match(sharedCart, /santinoGlobalCartCopy/);
 });
