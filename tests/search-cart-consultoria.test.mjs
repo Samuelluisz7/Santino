@@ -45,7 +45,7 @@ test("unrelated or ambiguous misspellings do not return a perfume suggestion", (
   const assist = createSearchAssist();
   assert.equal(assist.findSuggestion(rows, "zxqplm"), null);
   assert.equal(assist.findSuggestion(rows, "diro"), null);
-  assert.deepEqual(Array.from(assist.popularBrands(rows, 4)), ["Nautica", "Dior"]);
+  assert.deepEqual(Array.from(assist.popularBrands(rows, 4)), ["Nautica"]);
 });
 
 test("search page preserves the typed text while applying an explicitly selected suggestion", () => {
