@@ -2238,7 +2238,7 @@ if(gallery.length){
   stepMainGallery(delta<0?1:-1);
   suppressGalleryClickUntil=Date.now()+450;
  },{passive:true});
- $("galleryThumbs").querySelectorAll(".thumb img").forEach(img=>img.addEventListener("error",()=>{failedGallerySources.add(img.currentSrc||img.src);if(img.parentElement)img.parentElement.hidden=true;}));
+ $("galleryThumbs").querySelectorAll(".thumb img").forEach(img=>img.addEventListener("error",()=>{failedGallerySources.add(img.currentSrc||img.src);if(img.parentElement)img.parentElement.hidden=true;updateGalleryNavigation();}));
  $("mainImage").addEventListener("error",function(){
   const failed=this.src;
   failedGallerySources.add(failed);
