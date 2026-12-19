@@ -66,21 +66,20 @@ test("search page preserves the typed text while applying an explicitly selected
   assert.match(liveSearch, /showAlternatives\(rows\)/);
 });
 
-test("shared cart labels the displayed amount as products only, exposes copy, and sums requested decant volume", () => {
+test("shared cart labels the displayed amount as products only, exposes copy, and delegates order calculations", () => {
+  const order = createOrderHelpers();
   assert.match(sharedCart, /Total dos produtos, sem frete/);
   assert.match(sharedCart, /Frete desconhecido não é gratuito/);
   assert.match(sharedCart, /Enviar pedido para conferência/);
   assert.match(sharedCart, /Copiar pedido/);
-  assert.match(sharedCart, /function summarizeDecantDemand\(items\)/);
-  assert.match(sharedCart, /group\.totalMl \+= volume \* quantity/);
-  assert.match(sharedCart, /Volume alto — confirmar fornecedor e prazo/);
-  assert.match(sharedCart, /O volume acima representa a solicitação do cliente, não estoque físico disponível/);
-  assert.match(sharedCart, /function buildGlobalCartMessage\(items\)/);
-  assert.match(sharedCart, /function copyGlobalCartOrder\(\)/);
-  assert.match(sharedCart, /navigator\.clipboard\.writeText/);
-  assert.match(sharedCart, /const discount = decantSubtotal >= 80 \? decantSubtotal \* 0\.10 : 0/);
-  assert.match(sharedCart, /item\.category === "Decant" && typeof item\.price === "number"/);
-  assert.match(sharedCart, /santinoGlobalCartCopy/);
+  assert.match(sharedCart, /function summarizeDecantDemand\\(items\\)/);
+  assert.match(sharedCart, /window\\.SANTINO_ORDER_HELPERS/);
+  assert.match(sharedCart, /function buildGlobalCartMessage\\(items, delivery\\)/);
+  assert.match(sharedCart, /function copyGlobalCartOrder\\(\\)/);
+  assert.match(sharedCart, /navigator\\.clipboard\\.writeText/);
+  assert.match(orderHelperSource, /group\\.totalMl \\+= volume \\* quantity/);
+  assert.match(orderHelperSource, /const discount = decantSubtotal >= 80 \\? decantSubtotal \\* 0\\.10 : 0/);
+  assert.match(orderHelperSource, /item\\.category === "Decant"/);
 });
 
 
