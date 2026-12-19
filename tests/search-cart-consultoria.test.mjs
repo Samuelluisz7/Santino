@@ -79,7 +79,7 @@ test("shared cart labels the displayed amount as products only, exposes copy, an
   assert.ok(sharedCart.includes("navigator.clipboard.writeText"));
   assert.ok(orderHelperSource.includes("group.totalMl += volume * quantity"));
   assert.ok(orderHelperSource.includes("const discount = decantSubtotal >= 80 ? decantSubtotal * 0.10 : 0"));
-  assert.match(orderHelperSource, /item\\.category === "Decant"/);
+  assert.ok(orderHelperSource.includes('item && item.category === "Decant"'));
 });
 
 
