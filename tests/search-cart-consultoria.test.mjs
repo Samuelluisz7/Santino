@@ -73,7 +73,7 @@ test("shared cart labels the displayed amount as products only, exposes copy, an
   assert.match(sharedCart, /Enviar pedido para conferência/);
   assert.match(sharedCart, /Copiar pedido/);
   assert.match(sharedCart, /function summarizeDecantDemand\(items\)/);
-  assert.match(sharedCart, /window\\.SANTINO_ORDER_HELPERS/);
+  assert.match(sharedCart, /SANTINO_ORDER_HELPERS/);
   assert.match(sharedCart, /function buildGlobalCartMessage\\(items, delivery\\)/);
   assert.match(sharedCart, /function copyGlobalCartOrder\\(\\)/);
   assert.match(sharedCart, /navigator\\.clipboard\\.writeText/);

@@ -92,6 +92,7 @@ test("real Pages build excludes repository documentation and Supabase files", as
   assert.ok(!productHtml.includes('image:"' + "imagens-perfumes-inteiros/file_0000000090b8820e844f7da009f781b4.png" + '"'));
 
   await access(path.join(outputRoot, "search.js"));
+  await access(path.join(outputRoot, "cart-order.js"));
   await access(path.join(outputRoot, "home-featured.js"));
   await access(path.join(outputRoot, "home-full-size.js"));
   await access(path.join(outputRoot, "decant-vials.svg"));
