@@ -30,6 +30,7 @@ const rows = [
   { id: "nautica-voyage", name: "Nautica Voyage", brand: "Nautica", category: "Decant", terms: "nautica voyage perfume" },
   { id: "full-nautica-voyage", name: "Nautica Voyage", brand: "Nautica", category: "Frasco inteiro", terms: "nautica voyage perfume" },
   { id: "sauvage", name: "Sauvage", brand: "Dior", category: "Decant", terms: "sauvage dior" },
+  { id: "club-6-voyage", name: "Club 6 Voyage", brand: "Eudora", category: "Frasco inteiro", terms: "club 6 voyage eudora" },
 ];
 
 test("search suggestions normalize accents and case but preserve existing exact and partial matches", () => {
@@ -39,15 +40,34 @@ test("search suggestions normalize accents and case but preserve existing exact 
   assert.equal(assist.normalize("Órbita ÁRABE"), "orbita arabe");
 });
 
-test('"Voage" suggests Nautica Voyage and not a random perfume', () => {
+test('"Voage" suggests the corrected word shared by multiple catalog products', () => {
   const assist = createSearchAssist();
   const suggestion = assist.findSuggestion(rows, "Voage");
   assert.ok(suggestion);
-  assert.equal(suggestion.name, "Nautica Voyage");
-  assert.equal(suggestion.brand, "Nautica");
-  assert.deepEqual(Array.from(suggestion.categories).sort(), ["Decant", "Frasco inteiro"]);
+  assert.equal(suggestion.name, "Voyage");
+  const correctedTokens = assist.normalize(suggestion.name).split(/\s+/);
+  const matches = rows.filter(row => correctedTokens.every(token =>
+    assist.normalize([row.name, row.brand, row.category, row.terms].join(" ")).includes(token)
+  ));
+  assert.ok(matches.some(row => row.name === "Nautica Voyage"));
+  assert.ok(matches.some(row => row.name === "Club 6 Voyage"));
 });
 
+test("the actual search catalog resolves Voage without treating shared product words as ambiguous", () => {
+  const match = searchPage.match(/const products = (\[[\s\S]*?\n  \]);\s*\n\s*const IMAGE_BY_PRODUCT_ID/);
+  assert.ok(match, "the published search index should be extractable from buscar.html");
+  const catalog = vm.runInNewContext(match[1]);
+  const assist = createSearchAssist();
+  const suggestion = assist.findSuggestion(catalog, "Voage");
+  assert.ok(suggestion);
+  assert.equal(suggestion.name, "Voyage");
+  const matches = catalog.filter(product =>
+    assist.normalize([product.name, product.brand, product.category, product.terms].join(" "))
+      .includes(assist.normalize(suggestion.name))
+  );
+  assert.ok(matches.some(product => product.name === "Nautica Voyage"));
+  assert.ok(matches.some(product => product.name === "Club 6 Voyage"));
+});
 test("unrelated or ambiguous misspellings do not return a perfume suggestion", () => {
   const assist = createSearchAssist();
   assert.equal(assist.findSuggestion(rows, "zxqplm"), null);
@@ -58,6 +78,7 @@ test("unrelated or ambiguous misspellings do not return a perfume suggestion", (
 test("search page preserves the typed text while applying an explicitly selected suggestion", () => {
   assert.match(searchPage, /id="searchSuggestion"/);
   assert.match(searchPage, /search-assist\.js/);
+  assert.ok(searchPage.indexOf("search-assist.js") < searchPage.indexOf("const products ="));
   assert.match(searchPage, /params\.get\("suggest"\)/);
   assert.match(searchPage, /const effectiveQuery = selectedSuggestion \|\| query/);
   assert.match(searchPage, /link\.href = "buscar\.html\?q=" \+ encodeURIComponent\(query\) \+ "&suggest="/);
@@ -116,6 +137,8 @@ test("order message includes locality, requested volumes and product-only totals
     { name: "Frasco C", category: "Frasco inteiro", ml: 50, qty: 1, price: null },
   ], { valid: true, label: "Bairro (Viçosa)", value: "Centro" }, value => "R$ " + value.toFixed(2));
   assert.match(message, /Bairro \(Viçosa\): Centro/);
+  assert.ok(message.includes("\n"), "the order message must contain real line breaks");
+  assert.equal(message.includes("\\n"), false, "the order message must not contain literal backslash-n text");
   assert.match(message, /Decant A — 5 ml ×18 — R\$ 90\.00/);
   assert.match(message, /Desconto nos decants: −R\$ 9\.00/);
   assert.match(message, /Total conhecido dos produtos, sem frete: R\$ 281\.00/);

@@ -42,7 +42,7 @@
     if (type === "other") {
       const digits = value.split("").filter(function (character) { return character >= "0" && character <= "9"; }).join("");
       if (digits.length !== 8) {
-        return { valid: false, error: "Informe um CEP com 8 números para calcular o envio." };
+        return { valid: false, error: "Informe um CEP com 8 números para solicitar a cotação do envio." };
       }
       return {
         valid: true,
@@ -91,10 +91,10 @@
     return [
       "Gostaria de enviar este pedido para conferência:",
       "",
-      lines.join("\\n"),
+      lines.join("\n"),
       demandLines.length ? "" : null,
       demandLines.length ? "Volume solicitado por fragrância:" : null,
-      demandLines.length ? demandLines.join("\\n") : null,
+      demandLines.length ? demandLines.join("\n") : null,
       "",
       locality,
       "Subtotal dos produtos com preço conhecido: " + money(knownSubtotal),
@@ -103,7 +103,7 @@
       "Frete e prazo: não cotados; não incluídos no total",
       "",
       "Por favor, confirme disponibilidade com o fornecedor, valor final, custo e prazo da entrega antes do pagamento."
-    ].filter(function (line) { return line !== null; }).join("\\n");
+    ].filter(function (line) { return line !== null; }).join("\n");
   }
 
   root.SANTINO_ORDER_HELPERS = Object.freeze({

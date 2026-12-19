@@ -340,7 +340,7 @@
     const items = readCartItems();
     if (!items.length) { showGlobalCartToast("Adicione ao menos um produto ao carrinho."); return; }
     const delivery = currentCartDelivery(true);
-    if (!delivery || delivery === false) { showGlobalCartToast("Informe o bairro ou CEP para calcular a entrega."); return; }
+    if (!delivery || delivery === false) { showGlobalCartToast("Informe o bairro ou CEP para solicitar a cotação da entrega."); return; }
     const message = buildGlobalCartMessage(items, delivery);
     window.open("https://wa.me/5531996312579?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
   }
