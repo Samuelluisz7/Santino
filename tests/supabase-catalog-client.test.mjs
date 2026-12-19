@@ -172,7 +172,8 @@ test("fails closed when either catalog query fails instead of exposing static in
   });
 
   assert.equal(result.source, "supabase");
-  assert.ok(result.error instanceof Error);
+  assert.ok(result.error);
+  assert.match(result.error.message, /HTTP 403/);
   assert.deepEqual(JSON.parse(JSON.stringify(result.decants)), []);
   assert.deepEqual(JSON.parse(JSON.stringify(result.fullSize)), []);
 });
