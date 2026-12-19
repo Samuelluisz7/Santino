@@ -1489,6 +1489,49 @@ body.full-size-mode .detail-price-stack .price:not(.pending){
 }
 </style>
 
+<style id="consultoria-first-delivery">
+/* SANTINO — ajustes funcionais da consultoria; paleta e identidade permanecem intactas. */
+.gallery-main#galleryMain{touch-action:pan-y}
+.gallery-main#galleryMain:focus-visible{outline:2px solid var(--beige);outline-offset:4px}
+.gallery-nav[hidden],.gallery-counter[hidden]{display:none!important}
+.gallery-nav{
+ position:absolute;top:50%;z-index:5;display:grid;place-items:center;
+ width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
+ transform:translateY(-50%);border:1px solid rgba(201,177,139,.65);
+ border-radius:50%;background:rgba(9,9,9,.86);color:#c9b18b;
+ font:400 32px/1 Georgia,"Times New Roman",serif;cursor:pointer;
+}
+.gallery-nav-prev{left:12px}.gallery-nav-next{right:12px}
+.gallery-nav:disabled{opacity:.38;cursor:not-allowed}
+.gallery-nav:focus-visible{outline:2px solid var(--beige);outline-offset:3px}
+.gallery-counter{
+ position:absolute;right:12px;bottom:12px;z-index:4;min-height:28px;
+ padding:6px 10px;border:1px solid rgba(201,177,139,.42);
+ border-radius:3px;background:rgba(9,9,9,.82);color:#f3eadb;
+ font:600 11px/1.2 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;
+}
+.detail-highlights{grid-template-columns:minmax(0,1fr)!important}
+.detail-occasion,.detail-note-preview{grid-column:1/-1;width:100%;min-width:0}
+.detail-occasion>strong{max-width:none;overflow-wrap:anywhere}
+.detail-note-preview-stages{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.detail-note-preview-stage{min-width:0}
+.detail-note-preview-stage>div{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;min-width:0}
+.detail-note-preview-stage i{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#olfactorySection .note-visual-bottle{background:#050505!important}
+#olfactorySection .note-visual-bottle img{
+ border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;
+ clip-path:inset(4px);transform:scale(1.04);
+}
+#olfactorySection .note-accords{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:flex-start;gap:7px!important}
+#olfactorySection .accord-tag{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:760px){
+ .gallery-nav-prev{left:8px}.gallery-nav-next{right:8px}
+ .gallery-counter{right:8px;bottom:8px}
+ .detail-note-preview-stages{grid-template-columns:minmax(0,1fr);gap:10px}
+ .detail-note-preview-stage>span{margin-bottom:5px}
+}
+@media(prefers-reduced-motion:reduce){.gallery-nav{transition:none}}
+</style>
 </head>
 <body class="perfume-detail-page">
 <header class="santino-site-header">
@@ -1522,7 +1565,7 @@ body.full-size-mode .detail-price-stack .price:not(.pending){
 </header>
 <main><div class="breadcrumbs"><a id="backCatalog" href="decants.html">← Voltar ao catálogo</a> / <span id="crumbName">Perfume</span></div>
 
-<section class="product-layout"><div class="gallery"><div class="gallery-main"><img id="mainImage" alt="" decoding="async"><div class="gallery-fallback" id="galleryFallback">Imagem indisponível</div></div><div class="gallery-thumbs" id="galleryThumbs" aria-label="Mais fotos do perfume"></div><p class="gallery-caption" id="galleryCaption">Foto do frasco do perfume</p><div class="comparison-gallery reference-gallery" id="comparisonGallery" hidden><figure><div class="comparison-gallery-label">Referência olfativa · não incluída na venda</div><div class="comparison-gallery-photo"><img id="referenceComparisonImage" alt="" decoding="async" referrerpolicy="no-referrer"><span class="comparison-image-missing">Foto da referência indisponível</span></div><figcaption class="comparison-gallery-name" id="referenceComparisonCaption"></figcaption></figure></div></div>
+<section class="product-layout"><div class="gallery"><div class="gallery-main" id="galleryMain" tabindex="0" role="region" aria-label="Galeria de fotos do perfume"><img id="mainImage" alt="" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ampliar foto do perfume" decoding="async"><div class="gallery-fallback" id="galleryFallback">Imagem indisponível</div><button class="gallery-nav gallery-nav-prev" id="galleryPrevious" type="button" aria-label="Foto anterior" hidden><span aria-hidden="true">‹</span></button><button class="gallery-nav gallery-nav-next" id="galleryNext" type="button" aria-label="Próxima foto" hidden><span aria-hidden="true">›</span></button><span class="gallery-counter" id="galleryCounter" aria-live="polite" hidden>1/1</span></div><div class="gallery-thumbs" id="galleryThumbs" aria-label="Mais fotos do perfume"></div><p class="gallery-caption" id="galleryCaption">Foto do frasco do perfume</p><div class="comparison-gallery reference-gallery" id="comparisonGallery" hidden><figure><div class="comparison-gallery-label">Referência olfativa · não incluída na venda</div><div class="comparison-gallery-photo"><img id="referenceComparisonImage" alt="" decoding="async" referrerpolicy="no-referrer"><span class="comparison-image-missing">Foto da referência indisponível</span></div><figcaption class="comparison-gallery-name" id="referenceComparisonCaption"></figcaption></figure></div></div>
 <div class="summary"><div class="eyebrow" id="categoryLabel">Fragrância</div><h1 id="productName">Carregando perfume…</h1><div class="brand-line" id="productBrand"></div><div class="product-meta" id="productMeta"></div><p class="description" id="productDescription"></p><p class="authenticity-note" id="authenticityNote">Fragrância original · selo de originalidade SANTINO</p>
 <div class="detail-highlights" aria-label="Resumo da fragrância">
   <div class="detail-highlight detail-occasion"><span>Ocasião indicada</span><strong id="highlightOccasion"></strong></div>
@@ -1543,7 +1586,7 @@ body.full-size-mode .detail-price-stack .price:not(.pending){
  <summary>Informações adicionais <span aria-hidden="true">＋</span></summary>
  <div class="product-additional-content">
   <section class="content-section" id="olfactorySection">
-   <div class="content-heading"><div><div class="eyebrow">A composição</div><h2>Notas da fragrância</h2><p><strong>Principais acordes e pirâmide olfativa.</strong> As barras coloridas destacam os acordes; as três etapas organizam as notas de saída, coração e fundo.</p></div></div>
+   <div class="content-heading"><div><div class="eyebrow">A composição</div><h2>Notas da fragrância</h2><p><strong>Principais acordes e pirâmide olfativa.</strong> Os acordes predominantes aparecem em etiquetas, sem escala numérica de intensidade. As três etapas organizam as notas de saída, coração e fundo.</p></div></div>
    <div class="note-infographic">
     <div class="note-visual-bottle"><img id="noteBottleImage" alt="" loading="lazy" decoding="async"><div class="note-bottle-fallback" id="noteBottleFallback" hidden>SANTINO<br>FRAGRÂNCIAS</div></div>
     <div class="note-visual-details">
@@ -2111,7 +2154,7 @@ const catalogLoadError = Boolean(catalogResult.error);
 const params=new URLSearchParams(window.location.search),requestedId=params.get("id")||"";
 const story=PRODUCT_STORIES[requestedId]||PRODUCT_STORIES[requestedId.replace(/^full-/,"")]||PRODUCT_STORIES["full-"+requestedId]||null;
 const product=PRODUCTS.find(x=>x.id===requestedId)||FULL_SIZE_PRODUCTS.find(x=>x.id===requestedId),isFull=Boolean(product&&product.id.startsWith("full-")),info=PERFUME_INFO[requestedId]||PERFUME_INFO[requestedId.replace(/^full-/,"")]||PERFUME_INFO["full-"+requestedId]||null,$=id=>document.getElementById(id);
-let gallery=[],currentGalleryIndex=0,failedGallerySources=new Set(),currentVolume=product&&!isFull?product.volumes[0]:null;
+let gallery=[],currentGalleryIndex=0,failedGallerySources=new Set(),currentVolume=product&&!isFull?product.volumes[0]:null,galleryTouchStartX=null,suppressGalleryClickUntil=0;
 if(!product){document.querySelector("main").innerHTML=catalogLoadError?'<section class="summary"><h1>Catálogo indisponível</h1><p>Não foi possível carregar os dados agora. Atualize a página para tentar novamente.</p><a class="cart-link" href="decants.html">Voltar ao catálogo</a></section>':'<section class="summary"><h1>Perfume não encontrado</h1><p>Volte ao catálogo para escolher uma fragrância.</p><a class="cart-link" href="decants.html">Voltar ao catálogo</a></section>'}
 else{
 const isQuasarIce=product.id.replace(/^full-/,"")==="quasar-ice";document.body.classList.toggle("quasar-ice-notes",isQuasarIce);const olfactorySection=$("olfactorySection");if(olfactorySection){olfactorySection.classList.toggle("quasar-ice-notes-active",isQuasarIce);if(isQuasarIce){olfactorySection.style.setProperty("background","#050505","important");olfactorySection.style.setProperty("color","#f2f2f2","important");const iceStyles=[[".content-heading h2","color","#f2f2f2"],[".content-heading p","color","#a7b9bf"],[".note-infographic","background","#050505"],[".note-infographic","border-color","#29373b"],[".note-visual-bottle","background","linear-gradient(145deg,#eef7fa,#dcecf1)"],[".note-visual-details","background","#050505"],[".note-graphic-head h3","color","#f1f1f1"],[".accord-title","color","#a8c4cc"],[".note-composition","border-top-color","#292929"],[".composition-row","border-bottom-color","#292929"],[".composition-row>strong","color","#a8c4cc"],[".note-pyramid .note-stage p","color","#d5e0e3"],[".note-fact","background","#050505"],[".note-fact","border-color","#292929"],[".note-fact strong","color","#a8c4cc"],[".note-fact span","color","#c4d0d3"]];iceStyles.forEach(([selector,property,value])=>olfactorySection.querySelectorAll(selector).forEach(el=>el.style.setProperty(property,value,"important")));}}
@@ -2176,7 +2219,30 @@ if(gallery.length){
  $("galleryCaption").textContent=isFull?(gallery.length>1?"Toque nas miniaturas para ver outras fotos.":"Foto do frasco inteiro"): "Imagem de referência da fragrância. O produto vendido é o decant SANTINO em mini frasco.";
  $("galleryThumbs").innerHTML=gallery.length>1?gallery.map((src,index)=>'<button type="button" class="thumb" data-gallery-index="'+index+'" aria-pressed="'+(index===0?'true':'false')+'" aria-label="'+(index===0?(isFull?'Foto padrão do catálogo':'Foto padrão do decant SANTINO'):'Ver foto complementar '+index)+'"><img src="'+escapeHTML(src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>').join(""):"";
  $("galleryThumbs").querySelectorAll("[data-gallery-index]").forEach(button=>button.addEventListener("click",()=>selectGallery(Number(button.dataset.galleryIndex))));
- $("galleryThumbs").querySelectorAll(".thumb img").forEach(img=>img.addEventListener("error",()=>{failedGallerySources.add(img.currentSrc||img.src);if(img.parentElement)img.parentElement.hidden=true;}));
+ $("mainImage").addEventListener("keydown",event=>{
+  if(event.key==="Enter"||event.key===" "){event.preventDefault();openGalleryLightbox();}
+ });
+ $("galleryPrevious").addEventListener("click",()=>stepMainGallery(-1));
+ $("galleryNext").addEventListener("click",()=>stepMainGallery(1));
+ const galleryMain=$("galleryMain");
+ galleryMain.addEventListener("keydown",event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey||event.target.closest("input,select,textarea"))return;
+  if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
+   event.preventDefault();stepMainGallery(event.key==="ArrowRight"?1:-1);
+  }
+ });
+ galleryMain.addEventListener("touchstart",event=>{
+  if(event.touches.length===1)galleryTouchStartX=event.touches[0].clientX;
+ },{passive:true});
+ galleryMain.addEventListener("touchend",event=>{
+  if(galleryTouchStartX===null||!event.changedTouches.length)return;
+  const delta=event.changedTouches[0].clientX-galleryTouchStartX;
+  galleryTouchStartX=null;
+  if(Math.abs(delta)<45)return;
+  stepMainGallery(delta<0?1:-1);
+  suppressGalleryClickUntil=Date.now()+450;
+ },{passive:true});
+ $("galleryThumbs").querySelectorAll(".thumb img").forEach(img=>img.addEventListener("error",()=>{failedGallerySources.add(img.currentSrc||img.src);if(img.parentElement)img.parentElement.hidden=true;updateGalleryNavigation();}));
  $("mainImage").addEventListener("error",function(){
   const failed=this.src;
   failedGallerySources.add(failed);
@@ -2198,7 +2264,7 @@ if(product.toutiImage && product.referenceImage){
  $("referenceComparisonCaption").innerHTML=escapeHTML(product.referenceName)+'<small>Imagem de referência · não incluída na venda</small>';
  referencePhoto.addEventListener("error",()=>{referencePhoto.hidden=true;});
 }
-$("mainImage").addEventListener("click",openGalleryLightbox);
+$("mainImage").addEventListener("click",()=>{if(Date.now()<suppressGalleryClickUntil)return;openGalleryLightbox();});
 if(info){
  $("familyText").textContent=info.family;
  $("familyDetailText").textContent=info.family;
@@ -2221,7 +2287,7 @@ if(info){
  noteBottle.src=product.image||"";
  if(noteBottle.complete&&noteBottle.naturalWidth===0)noteFallback();
  const accords=PRODUCT_ACCORDS[product.id.replace(/^full-/,"")]||(story&&story.accords&&story.accords.length?story.accords:[info.top,info.heart,info.base]);
- $("accordBars").innerHTML=accords.slice(0,10).map((label,index)=>'<div class="accord-row" style="--bar-width:'+(100-index*4.5)+'%;--bar-color:'+noteColor(label)+'"><span class="accord-bar-dot" aria-hidden="true"></span><span class="accord-bar-label">'+escapeHTML(label)+'</span></div>').join("");
+ $("accordBars").innerHTML=accords.slice(0,10).map(label=>'<span class="accord-tag" style="--note-color:'+noteColor(label)+'"><span class="note-swatch" aria-hidden="true"></span>'+escapeHTML(label)+'</span>').join("");
 }else{
  $("familyText").textContent="Ficha olfativa em validação";
  $("familyDetailText").textContent="";
@@ -2317,6 +2383,30 @@ document.addEventListener("keydown",event=>{
  else if(event.key==="ArrowRight"){event.preventDefault();stepGalleryLightbox(1);}
  else if(event.key==="ArrowLeft"){event.preventDefault();stepGalleryLightbox(-1);}
 });
+function availableGalleryThumbs(){
+ return Array.from($("galleryThumbs").querySelectorAll("[data-gallery-index]")).filter(button=>!button.hidden);
+}
+function updateGalleryNavigation(){
+ const buttons=availableGalleryThumbs();
+ const previous=$("galleryPrevious"),next=$("galleryNext"),counter=$("galleryCounter");
+ const hasMultiple=buttons.length>1;
+ previous.hidden=!hasMultiple;next.hidden=!hasMultiple;counter.hidden=!hasMultiple;
+ if(!hasMultiple)return;
+ const activeIndex=buttons.findIndex(button=>Number(button.dataset.galleryIndex)===currentGalleryIndex);
+ const position=activeIndex>=0?activeIndex:0;
+ counter.textContent=(position+1)+"/"+buttons.length;
+ counter.setAttribute("aria-label","Foto "+(position+1)+" de "+buttons.length);
+ previous.disabled=position===0;
+ next.disabled=position===buttons.length-1;
+}
+function stepMainGallery(direction){
+ const buttons=availableGalleryThumbs();
+ if(buttons.length<2)return;
+ const activeIndex=buttons.findIndex(button=>Number(button.dataset.galleryIndex)===currentGalleryIndex);
+ const nextIndex=(activeIndex<0?0:activeIndex)+direction;
+ if(nextIndex<0||nextIndex>=buttons.length)return;
+ buttons[nextIndex].click();
+}
 function selectGallery(index){
  if(!gallery[index])return;
  currentGalleryIndex=index;
@@ -2326,10 +2416,12 @@ function selectGallery(index){
  $("mainImage").alt=isFull
   ?product.name+" — "+(index===0?"foto padrão do catálogo":"foto complementar "+index)
   :product.name+" — "+(index===0?"foto padrão do decant SANTINO":"foto complementar "+index)+"; volume "+(currentVolume?.ml||"")+" ml";
+ $("mainImage").setAttribute("aria-label","Ampliar foto "+(index+1)+" de "+gallery.length+" — "+product.name);
  $("galleryCaption").textContent=isFull
   ?(index===0?"Foto padrão do catálogo de frascos inteiros":"Foto complementar "+index+" de "+product.name)
   :(index===0?"Foto padrão do decant SANTINO":"Foto complementar "+index+" de "+product.name);
  document.querySelectorAll("[data-gallery-index]").forEach(button=>button.setAttribute("aria-pressed",String(Number(button.dataset.galleryIndex)===index)));
+ updateGalleryNavigation();
 }
 function updatePrice(){
  if(!currentVolume)return;
