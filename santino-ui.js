@@ -85,15 +85,18 @@
           <div class="santino-global-cart-goal-meta"><span id="santinoGlobalCartGoalValue"></span><span>Meta: R$ 80,00</span></div>
         </div>
         <div class="santino-global-cart-items" id="santinoGlobalCartItems"></div>
+        <div class="santino-global-cart-demand" id="santinoGlobalCartDemand" hidden></div>
         <footer class="santino-global-cart-footer">
           <div class="santino-global-cart-summary">
-            <div><span>Subtotal</span><strong id="santinoGlobalCartSubtotal"></strong></div>
+            <div><span>Subtotal dos produtos conhecidos</span><strong id="santinoGlobalCartSubtotal"></strong></div>
             <div id="santinoGlobalCartDiscountRow" hidden><span>Desconto nos decants</span><strong id="santinoGlobalCartDiscount"></strong></div>
-            <div class="santino-global-cart-total"><span>Total</span><strong id="santinoGlobalCartTotal"></strong></div>
+            <div class="santino-global-cart-total"><span>Total dos produtos, sem frete</span><strong id="santinoGlobalCartTotal"></strong></div>
             <p id="santinoGlobalCartPending" hidden></p>
           </div>
-          <button class="santino-global-cart-checkout" type="button" id="santinoGlobalCartCheckout">Confirmar pedido pelo WhatsApp</button>
-          <p class="santino-global-cart-note">O pedido será conferido pela SANTINO. Frete e produtos com preço sob consulta são confirmados antes do pagamento.</p>
+          <p class="santino-global-cart-shipping-note">Este total não inclui frete. Para entrega em Viçosa, informe o bairro; para outras cidades, informe o CEP. A SANTINO confirmará custo e prazo antes do pagamento. Frete desconhecido não é gratuito.</p>
+          <button class="santino-global-cart-checkout" type="button" id="santinoGlobalCartCheckout">Enviar pedido para conferência</button>
+          <button class="santino-global-cart-copy" type="button" id="santinoGlobalCartCopy">Copiar pedido</button>
+          <p class="santino-global-cart-note">O atendimento público cadastrado é pelo WhatsApp. O pedido só será confirmado depois da revisão dos produtos, preços, disponibilidade, entrega e pagamento.</p>
         </footer>
       </section>`;
     document.body.appendChild(globalCartRoot);
@@ -101,6 +104,101 @@
 
   function globalCartMoney(value) {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
+  }
+
+  const GLOBAL_CART_HIGH_VOLUME_ML = 100;
+
+  function summarizeDecantDemand(items) {
+    const grouped = new Map();
+    items.forEach(function (item) {
+      if (item.category !== "Decant") return;
+      const key = String(item.id || item.name || "").trim().toLowerCase();
+      if (!key) return;
+      const quantity = Math.max(0, Number(item.qty) || 0);
+      const volume = Math.max(0, Number(item.ml) || 0);
+      if (!grouped.has(key)) grouped.set(key, {
+        name: String(item.name || "Fragrância"),
+        brand: String(item.brand || ""),
+        totalMl: 0,
+        units: 0
+      });
+      const group = grouped.get(key);
+      group.totalMl += volume * quantity;
+      group.units += quantity;
+    });
+    return Array.from(grouped.values()).sort(function (a, b) {
+      return a.name.localeCompare(b.name, "pt-BR");
+    });
+  }
+
+  function buildGlobalCartMessage(items) {
+    const decantSubtotal = items.reduce(function (sum, item) {
+      return sum + (item.category === "Decant" && typeof item.price === "number" && Number.isFinite(item.price) ? item.price * (Number(item.qty) || 0) : 0);
+    }, 0);
+    const discount = decantSubtotal >= 80 ? decantSubtotal * 0.10 : 0;
+    const knownSubtotal = items.reduce(function (sum, item) {
+      return sum + (typeof item.price === "number" && Number.isFinite(item.price) ? item.price * (Number(item.qty) || 0) : 0);
+    }, 0);
+    const lines = items.map(function (item) {
+      return "• " + item.name + " — " + item.ml + " ml ×" + item.qty + " — " +
+        (typeof item.price === "number" && Number.isFinite(item.price) ? globalCartMoney(item.price * item.qty) : "preço a confirmar");
+    });
+    const demand = summarizeDecantDemand(items);
+    const demandLines = demand.map(function (group) {
+      const warning = group.totalMl > GLOBAL_CART_HIGH_VOLUME_ML
+        ? " — volume alto: confirmar fornecedor e prazo"
+        : "";
+      return "• " + group.name + ": " + group.totalMl + " ml em " + group.units + " unidade(s)" + warning;
+    });
+    const summary = [
+      "Subtotal conhecido dos produtos: " + globalCartMoney(knownSubtotal),
+      "Desconto nos decants: " + (discount > 0 ? "−" + globalCartMoney(discount) : "não aplicado"),
+      "Total dos produtos, sem frete: " + globalCartMoney(knownSubtotal - discount),
+      "Frete e prazo: a confirmar; não incluídos no total"
+    ];
+    const message = [
+      "Gostaria de enviar este pedido para conferência:",
+      "",
+      lines.join("\n"),
+      demandLines.length ? "" : null,
+      demandLines.length ? "Volume solicitado por fragrância:" : null,
+      demandLines.length ? demandLines.join("\n") : null,
+      "",
+      summary.join("\n"),
+      "",
+      "Por favor, confirme fornecedor/disponibilidade, custo e prazo de entrega antes do pagamento."
+    ].filter(function (line) { return line !== null; }).join("\n");
+    return message;
+  }
+
+  function fallbackCopyGlobalCartOrder(message) {
+    const textarea = document.createElement("textarea");
+    textarea.value = message;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch (error) { copied = false; }
+    textarea.remove();
+    if (copied) showGlobalCartToast("Pedido copiado. Você pode colá-lo em uma mensagem.");
+    else showGlobalCartToast("Não foi possível copiar automaticamente. Selecione e copie o pedido manualmente.");
+  }
+
+  function copyGlobalCartOrder() {
+    const items = readCartItems();
+    if (!items.length) { showGlobalCartToast("Adicione ao menos um produto ao carrinho."); return; }
+    const message = buildGlobalCartMessage(items);
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(message).then(function () {
+        showGlobalCartToast("Pedido copiado. Você pode colá-lo em uma mensagem.");
+      }).catch(function () {
+        fallbackCopyGlobalCartOrder(message);
+      });
+      return;
+    }
+    fallbackCopyGlobalCartOrder(message);
   }
 
   function saveGlobalCart(items) {
@@ -159,6 +257,19 @@
     const pending = globalCartRoot.querySelector("#santinoGlobalCartPending");
     pending.hidden = pendingItems === 0;
     pending.textContent = pendingItems ? pendingItems + " item(ns) aguardam confirmação de preço." : "";
+    const demandPanel = globalCartRoot.querySelector("#santinoGlobalCartDemand");
+    const demand = summarizeDecantDemand(items);
+    demandPanel.hidden = demand.length === 0;
+    demandPanel.innerHTML = demand.length
+      ? '<strong class="santino-global-cart-demand-title">Volume solicitado por fragrância</strong><ul>' +
+        demand.map(function (group) {
+          const warning = group.totalMl > GLOBAL_CART_HIGH_VOLUME_ML
+            ? '<em>Volume alto — confirmar fornecedor e prazo.</em>'
+            : '';
+          return '<li><span><strong>' + globalCartEscape(group.name) + '</strong><small>' +
+            globalCartEscape(group.brand) + ' · ' + group.totalMl + ' ml no total · ' + group.units + ' unidade(s)</small></span>' + warning + '</li>';
+        }).join("") + '</ul><p>O volume acima representa a solicitação do cliente, não estoque físico disponível. A SANTINO confirma a compra com o fornecedor antes de aceitar o prazo.</p>'
+      : "";
     const list = globalCartRoot.querySelector("#santinoGlobalCartItems");
     if (!items.length) {
       list.innerHTML = '<div class="santino-global-cart-empty"><span aria-hidden="true">✦</span><strong>Seu carrinho está vazio.</strong><p>Escolha uma fragrância para começar sua compra.</p><div class="santino-global-cart-empty-actions"><a href="frascos.html">Ver frascos inteiros</a><a href="decants.html">Explorar decants</a></div></div>';
@@ -214,24 +325,7 @@
   function checkoutGlobalCart() {
     const items = readCartItems();
     if (!items.length) { showGlobalCartToast("Adicione ao menos um produto ao carrinho."); return; }
-    const decantSubtotal = items.reduce(function (sum, item) {
-      return sum + (item.category === "Decant" && typeof item.price === "number" && Number.isFinite(item.price) ? item.price * (Number(item.qty) || 0) : 0);
-    }, 0);
-    const discount = decantSubtotal >= 80 ? decantSubtotal * 0.10 : 0;
-    const knownSubtotal = items.reduce(function (sum, item) {
-      return sum + (typeof item.price === "number" && Number.isFinite(item.price) ? item.price * (Number(item.qty) || 0) : 0);
-    }, 0);
-    const lines = items.map(function (item) {
-      return "• " + item.name + " — " + item.ml + " ml ×" + item.qty + " — " +
-        (typeof item.price === "number" && Number.isFinite(item.price) ? globalCartMoney(item.price * item.qty) : "preço a confirmar");
-    });
-    const summary = [
-      "Subtotal conhecido: " + globalCartMoney(knownSubtotal),
-      "Desconto nos decants: " + (discount > 0 ? "−" + globalCartMoney(discount) : "não aplicado"),
-      "Total parcial: " + globalCartMoney(knownSubtotal - discount),
-      "Frete: a confirmar"
-    ];
-    const message = ["Gostaria de confirmar este pedido:", "", lines.join("\n"), "", summary.join("\n"), "", "Pode confirmar a disponibilidade e a entrega?"].join("\n");
+    const message = buildGlobalCartMessage(items);
     window.open("https://wa.me/5531996312579?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
   }
 
@@ -246,6 +340,7 @@
       if (remove) updateGlobalCartItem(remove.dataset.globalCartRemove, "remove");
     });
     globalCartRoot.querySelector("#santinoGlobalCartCheckout").addEventListener("click", checkoutGlobalCart);
+    globalCartRoot.querySelector("#santinoGlobalCartCopy").addEventListener("click", copyGlobalCartOrder);
     document.addEventListener("click", function (event) {
       const trigger = event.target.closest("a.cart-link, button.cart-link, .cart-button, [data-santino-open-cart]");
       if (!trigger) return;
