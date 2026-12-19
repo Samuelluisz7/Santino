@@ -119,6 +119,8 @@ test("homepage, search and kits only invoke their live adapters when Supabase is
   assert.match(kitsPage, /catalogSource === "supabase"/);
   assert.match(kitsPage, /typeof window\.SANTINO_KITS_CATALOG\.initialize === "function"/);
   assert.match(adapterSource, /const DEFAULT_SOURCE = "static"/);
+  assert.match(homeLive, /recommendedCardNodes = Array\.from\(document\.querySelectorAll\("\.recommended-card"\)\)/);
+  assert.ok(homeLive.indexOf("recommendedCardNodes") < homeLive.indexOf("recommendedGrid.replaceChildren"));
 });
 
 test("live kit and search interfaces use database values rather than static price maps", () => {

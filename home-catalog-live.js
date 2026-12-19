@@ -8,6 +8,7 @@
   const grid = document.getElementById("homeFeaturedGrid");
   const status = document.getElementById("homeFeaturedStatus");
   const recommendedGrid = document.querySelector(".home-recommended-grid");
+  const recommendedCardNodes = Array.from(document.querySelectorAll(".recommended-card"));
   const sourceNode = document.getElementById("homeFeaturedProducts");
   function setStatus(message, error) {
     if (!status) return;
@@ -27,7 +28,7 @@
     return;
   }
   if (!Array.isArray(featuredStatic)) featuredStatic = [];
-  const recommendedStatic = Array.from(document.querySelectorAll(".recommended-card")).map(function (card) {
+  const recommendedStatic = recommendedCardNodes.map(function (card) {
     let id = "";
     try { id = new URL(card.getAttribute("href") || "", window.location.href).searchParams.get("id") || ""; } catch (error) {}
     const meta = card.querySelector(".recommended-meta");
