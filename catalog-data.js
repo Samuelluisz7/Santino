@@ -45,7 +45,7 @@
     function buildRecords(presentationType, staticRecords, includeOnRequest) {
       return sortRows(activeProducts, staticRecords).flatMap((product) => {
         const productVariants = activeVariants
-          .filter((variant) => variant.product_id === product.id && variant.presentation_type === presentationType)
+          .filter((variant) => Number(variant.product_id) === Number(product.id) && variant.presentation_type === presentationType)
           .slice()
           .sort((a, b) =>
             Number(a.sort_order || 0) - Number(b.sort_order || 0) ||
