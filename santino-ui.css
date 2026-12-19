@@ -1904,3 +1904,34 @@ body.santino-menu-open{overflow:hidden}
 
 /* Cabeçalho: esconder a lupa independente enquanto a barra de busca permanece aberta. */
 .santino-header-shell:has(.santino-header-search:not([hidden])) [data-santino-focus-search]{display:none!important}
+
+
+/* Campo de destino do pedido — identidade visual existente da SANTINO. */
+.santino-global-cart-delivery{
+ display:grid;gap:7px;margin:8px 0 13px;padding:11px;
+ border:1px solid #504330;background:#171510;
+}
+.santino-global-cart-delivery label{
+ display:block;margin-top:3px;color:#d9c9ad;font-size:11px;font-weight:700;line-height:1.4;
+}
+.santino-global-cart-delivery select,
+.santino-global-cart-delivery input{
+ width:100%;min-width:0;min-height:44px;padding:10px 11px;
+ border:1px solid #554a38;border-radius:3px;background:#0f0e0c;color:#f3eadb;
+ font:inherit;font-size:13px;
+}
+.santino-global-cart-delivery select:focus-visible,
+.santino-global-cart-delivery input:focus-visible{
+ outline:2px solid #c9b18b;outline-offset:2px;
+}
+.santino-global-cart-delivery small{
+ color:#b6a88f;font-size:10px;line-height:1.5;
+}
+.santino-global-cart-delivery #santinoGlobalCartDeliveryError{
+ margin:0;color:#f0b9a7;font-size:11px;line-height:1.45;
+}
+.santino-global-cart-delivery #santinoGlobalCartDeliveryError[hidden]{display:none!important}
+@media(max-width:520px){
+ .santino-global-cart-delivery{padding:9px;gap:6px}
+ .santino-global-cart-delivery select,.santino-global-cart-delivery input{min-height:46px;font-size:14px}
+}

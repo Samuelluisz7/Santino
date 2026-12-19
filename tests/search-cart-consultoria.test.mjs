@@ -6,12 +6,19 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const [helperSource, searchPage, liveSearch, sharedCart] = await Promise.all([
+const [helperSource, searchPage, liveSearch, sharedCart, orderHelperSource] = await Promise.all([
   readFile(path.join(ROOT, "search-assist.js"), "utf8"),
   readFile(path.join(ROOT, "buscar.html"), "utf8"),
   readFile(path.join(ROOT, "search-catalog-live.js"), "utf8"),
   readFile(path.join(ROOT, "santino-ui.js"), "utf8"),
+  readFile(path.join(ROOT, "cart-order.js"), "utf8"),
 ]);
+
+function createOrderHelpers() {
+  const window = {};
+  vm.runInNewContext(orderHelperSource, { window });
+  return window.SANTINO_ORDER_HELPERS;
+}
 
 function createSearchAssist() {
   const window = {};
@@ -74,4 +81,58 @@ test("shared cart labels the displayed amount as products only, exposes copy, an
   assert.match(sharedCart, /const discount = decantSubtotal >= 80 \? decantSubtotal \* 0\.10 : 0/);
   assert.match(sharedCart, /item\.category === "Decant" && typeof item\.price === "number"/);
   assert.match(sharedCart, /santinoGlobalCartCopy/);
+});
+
+
+test("delivery collection validates local neighborhoods and eight-digit CEPs", () => {
+  const order = createOrderHelpers();
+  assert.deepEqual(JSON.parse(JSON.stringify(order.validateDelivery("vicosa", "Centro"))), {
+    valid: true, type: "vicosa", label: "Bairro (Viçosa)", value: "Centro"
+  });
+  assert.match(order.validateDelivery("vicosa", "").error, /bairro/);
+  assert.deepEqual(JSON.parse(JSON.stringify(order.validateDelivery("other", "36570-000"))), {
+    valid: true, type: "other", label: "CEP", value: "36570-000"
+  });
+  assert.match(order.validateDelivery("other", "3657").error, /8 números/);
+  assert.match(order.validateDelivery("unknown", "Centro").error, /Selecione/);
+});
+
+test("decant demand sums every presentation by fragrance without inventing a stock threshold", () => {
+  const order = createOrderHelpers();
+  const demand = order.summarizeDecantDemand([
+    { id: "nautica", name: "Nautica Voyage", category: "Decant", ml: 5, qty: 100 },
+    { id: "nautica", name: "Nautica Voyage", category: "Decant", ml: 10, qty: 23 },
+    { id: "full-nautica", name: "Nautica Voyage", category: "Frasco inteiro", ml: 100, qty: 3 },
+  ]);
+  assert.equal(demand.length, 1);
+  assert.equal(demand[0].totalMl, 730);
+  assert.equal(demand[0].units, 123);
+});
+
+test("order message includes locality, requested volumes and product-only totals; discounts decants only", () => {
+  const order = createOrderHelpers();
+  const message = order.buildOrderMessage([
+    { name: "Decant A", category: "Decant", ml: 5, qty: 18, price: 5 },
+    { name: "Frasco B", category: "Frasco inteiro", ml: 100, qty: 1, price: 200 },
+    { name: "Frasco C", category: "Frasco inteiro", ml: 50, qty: 1, price: null },
+  ], { valid: true, label: "Bairro (Viçosa)", value: "Centro" }, value => "R$ " + value.toFixed(2));
+  assert.match(message, /Bairro \(Viçosa\): Centro/);
+  assert.match(message, /Decant A — 5 ml ×18 — R\$ 90\.00/);
+  assert.match(message, /Desconto nos decants: −R\$ 9\.00/);
+  assert.match(message, /Total conhecido dos produtos, sem frete: R\$ 281\.00/);
+  assert.match(message, /Frasco C — 50 ml ×1 — preço a confirmar/);
+  assert.match(message, /Frete e prazo: não cotados/);
+  const noLocality = order.buildOrderMessage([], null, value => "R$ " + value.toFixed(2));
+  assert.match(noLocality, /Localidade: não informada/);
+});
+
+test("cart requires a neighborhood or CEP before sending and keeps copy available", () => {
+  assert.match(sharedCart, /id="santinoGlobalCartDeliveryType"/);
+  assert.match(sharedCart, /id="santinoGlobalCartDeliveryValue"/);
+  assert.match(sharedCart, /currentCartDelivery\(true\)/);
+  assert.match(sharedCart, /currentCartDelivery\(false\)/);
+  assert.match(sharedCart, /window\.SANTINO_ORDER_HELPERS/);
+  assert.doesNotMatch(sharedCart, /GLOBAL_CART_HIGH_VOLUME_ML/);
+  assert.doesNotMatch(sharedCart, /group\.totalMl > 100/);
+  assert.match(sharedCart, /Frete e prazo: não cotados/);
 });
