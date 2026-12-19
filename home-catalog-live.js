@@ -36,6 +36,7 @@
     const image = card.querySelector("img");
     return {
       id,
+      className: card.className,
       tag: meta ? meta.textContent.trim() : "",
       concentration: concentration ? concentration.textContent.trim() : "",
       image: image ? image.getAttribute("src") || "" : "",
@@ -144,7 +145,7 @@
     recommendedStatic.forEach(function (metadata) {
       const product = byId.get(metadata.id);
       if (!product) return;
-      const card = document.createElement("a"); card.className = "recommended-card";
+      const card = document.createElement("a"); card.className = metadata.className || "recommended-card";
       card.href = "produto.html?id=" + encodeURIComponent(product.id);
       const imageWrap = document.createElement("span"); imageWrap.className = "recommended-image";
       const image = document.createElement("img"); image.src = product.image || metadata.image;
