@@ -1581,7 +1581,9 @@ body.full-size-mode .detail-price-stack .price:not(.pending){
 </svg>
 <div class="toast" id="toast" role="status"></div><footer>SANTINO · Decants &amp; Fragrâncias · <a href="politicas.html" style="color:var(--beige)">Políticas de compra</a></footer>
 <script src="sticky-purchase.js?v=20261117-1"></script>
+<script src="catalog-data.js?v=20261219-1"></script>
 <script>
+(async function () {
 const CURRENCY=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});function money(value){return CURRENCY.format(value)}function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const PRODUCTS = [
  {id:"kingdom",name:"The Kingdom",brand:"Lattafa",concentration:"EDP · Eau de Parfum",image:"imagens-perfumes/file_000000001bcc820eaacfaa778590d3b2.png",tag:"Importado",description:"Aromático e ambarado, com notas de lavanda, menta e baunilha.",volumes:[{ml:5,price:18.9},{ml:10,price:35.9}]},
@@ -2080,11 +2082,17 @@ function renderIngredientNotes(targetId,value){
  ).join("");
 }
 
+const catalogResult = await window.SANTINO_CATALOG.load({ decants: PRODUCTS, fullSize: FULL_SIZE_PRODUCTS });
+if (catalogResult.source === "supabase") {
+  PRODUCTS.splice(0, PRODUCTS.length, ...catalogResult.decants);
+  FULL_SIZE_PRODUCTS.splice(0, FULL_SIZE_PRODUCTS.length, ...catalogResult.fullSize);
+}
+const catalogLoadError = Boolean(catalogResult.error);
 const params=new URLSearchParams(window.location.search),requestedId=params.get("id")||"";
 const story=PRODUCT_STORIES[requestedId]||PRODUCT_STORIES[requestedId.replace(/^full-/,"")]||PRODUCT_STORIES["full-"+requestedId]||null;
 const product=PRODUCTS.find(x=>x.id===requestedId)||FULL_SIZE_PRODUCTS.find(x=>x.id===requestedId),isFull=Boolean(product&&product.id.startsWith("full-")),info=PERFUME_INFO[requestedId]||PERFUME_INFO[requestedId.replace(/^full-/,"")]||PERFUME_INFO["full-"+requestedId]||null,$=id=>document.getElementById(id);
 let gallery=[],currentGalleryIndex=0,failedGallerySources=new Set(),currentVolume=product&&!isFull?product.volumes[0]:null;
-if(!product){document.querySelector("main").innerHTML='<section class="summary"><h1>Perfume não encontrado</h1><p>Volte ao catálogo para escolher uma fragrância.</p><a class="cart-link" href="decants.html">Voltar ao catálogo</a></section>'}
+if(!product){document.querySelector("main").innerHTML=catalogLoadError?'<section class="summary"><h1>Catálogo indisponível</h1><p>Não foi possível carregar os dados agora. Atualize a página para tentar novamente.</p><a class="cart-link" href="decants.html">Voltar ao catálogo</a></section>':'<section class="summary"><h1>Perfume não encontrado</h1><p>Volte ao catálogo para escolher uma fragrância.</p><a class="cart-link" href="decants.html">Voltar ao catálogo</a></section>'}
 else{
 const isQuasarIce=product.id.replace(/^full-/,"")==="quasar-ice";document.body.classList.toggle("quasar-ice-notes",isQuasarIce);const olfactorySection=$("olfactorySection");if(olfactorySection){olfactorySection.classList.toggle("quasar-ice-notes-active",isQuasarIce);if(isQuasarIce){olfactorySection.style.setProperty("background","#050505","important");olfactorySection.style.setProperty("color","#f2f2f2","important");const iceStyles=[[".content-heading h2","color","#f2f2f2"],[".content-heading p","color","#a7b9bf"],[".note-infographic","background","#050505"],[".note-infographic","border-color","#29373b"],[".note-visual-bottle","background","linear-gradient(145deg,#eef7fa,#dcecf1)"],[".note-visual-details","background","#050505"],[".note-graphic-head h3","color","#f1f1f1"],[".accord-title","color","#a8c4cc"],[".note-composition","border-top-color","#292929"],[".composition-row","border-bottom-color","#292929"],[".composition-row>strong","color","#a8c4cc"],[".note-pyramid .note-stage p","color","#d5e0e3"],[".note-fact","background","#050505"],[".note-fact","border-color","#292929"],[".note-fact strong","color","#a8c4cc"],[".note-fact span","color","#c4d0d3"]];iceStyles.forEach(([selector,property,value])=>olfactorySection.querySelectorAll(selector).forEach(el=>el.style.setProperty(property,value,"important")));}}
 document.title="SANTINO | "+product.name;$("crumbName").textContent=product.name;$("productName").textContent=product.name;$("productBrand").textContent=product.brand;$("categoryLabel").textContent=isFull?"Frasco inteiro":"Decant · "+product.tag;
@@ -2338,6 +2346,7 @@ function addToCart(){
  button.textContent="Adicionado ao carrinho ✓";
  setTimeout(()=>{button.textContent=original;$("toast").style.display="none"},2000);
 }
+})();
 </script><script src="search.js?v=20261117-1" defer></script>
 <script src="santino-ui.js?v=20261128-3" defer></script>
 </body>
