@@ -1901,3 +1901,6 @@ body.santino-menu-open{overflow:hidden}
  .santino-global-cart-shipping-note{font-size:9px;padding:9px}
  .santino-global-cart-total span{max-width:54%;font-size:12px}
 }
+
+/* Cabeçalho: esconder a lupa independente enquanto a barra de busca permanece aberta. */
+.santino-header-shell:has(.santino-header-search:not([hidden])) [data-santino-focus-search]{display:none!important}
