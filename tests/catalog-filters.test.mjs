@@ -24,7 +24,7 @@ test("both catalogs expose one collapsed Filtros control", async () => {
     assert.match(html, /Preço máximo/);
     assert.match(html, /Limpar filtros/);
     assert.doesNotMatch(html, /Mais recentes/);
-    const navStart = html.indexOf('<nav class="catalog-nav"');
+    const navStart = html.indexOf('<nav class="catalog-nav');
     const navEnd = html.indexOf("</nav>", navStart);
     const nav = navStart >= 0 && navEnd >= 0 ? html.slice(navStart, navEnd) : "";
     assert.ok(nav.indexOf('href="frascos.html"') < nav.indexOf('href="decants.html"'));
