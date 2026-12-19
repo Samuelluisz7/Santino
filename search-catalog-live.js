@@ -9,8 +9,12 @@
   const count = document.getElementById("resultCount");
   const title = document.getElementById("resultsTitle");
   const input = document.getElementById("siteSearchInput");
-  const query = String(new URLSearchParams(window.location.search).get("q") || "")
-    .replace(/\s+/g, " ").trim().slice(0, 100);
+  const params = new URLSearchParams(window.location.search);
+  const query = String(params.get("q") || "").replace(/\s+/g, " ").trim().slice(0, 100);
+  const selectedSuggestion = String(params.get("suggest") || "").replace(/\s+/g, " ").trim().slice(0, 100);
+  const effectiveQuery = selectedSuggestion || query;
+  const suggestionNode = document.getElementById("searchSuggestion");
+  const searchAssist = window.SANTINO_SEARCH;
   if (input) input.value = query;
 
   function showError() {
@@ -28,8 +32,44 @@
   if (results) results.textContent = "Carregando catálogo publicado…";
 
   function normalize(value) {
-    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return searchAssist && typeof searchAssist.normalize === "function"
+      ? searchAssist.normalize(value)
+      : String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function showSuggestion(suggestion) {
+    if (!suggestionNode || !suggestion) return;
+    suggestionNode.replaceChildren(document.createTextNode(selectedSuggestion
+      ? "Você pesquisou “" + query + "”. Exibindo resultados para “" + selectedSuggestion + "”."
+      : "Você quis dizer "));
+    if (!selectedSuggestion) {
+      const link = document.createElement("a");
+      link.href = "buscar.html?q=" + encodeURIComponent(query) + "&suggest=" + encodeURIComponent(suggestion.name);
+      link.textContent = suggestion.name + "?";
+      suggestionNode.append(link);
+    }
+    suggestionNode.hidden = false;
+  }
+  function showAlternatives(rows) {
+    const box = document.createElement("div");
+    box.className = "empty-state search-alternatives";
+    const message = document.createElement("p");
+    message.textContent = "Tente outra grafia, pesquise por uma marca ou navegue diretamente por categoria.";
+    box.append(message);
+    const nav = document.createElement("nav");
+    nav.setAttribute("aria-label", "Alternativas de busca");
+    [["Frascos inteiros", "frascos.html"], ["Decants", "decants.html"], ["Kits", "kits.html"]].forEach(function (entry) {
+      const link = document.createElement("a"); link.href = entry[1]; link.textContent = entry[0]; nav.append(link);
+    });
+    if (searchAssist && typeof searchAssist.popularBrands === "function") {
+      searchAssist.popularBrands(rows, 4).forEach(function (brand) {
+        const link = document.createElement("a");
+        link.href = "buscar.html?q=" + encodeURIComponent(brand);
+        link.textContent = brand;
+        nav.append(link);
+      });
+    }
+    box.append(nav); results.replaceChildren(box);
   }
   function renderCard(product) {
     const article = document.createElement("article"); article.className = "result-card";
@@ -69,22 +109,28 @@
         const meta = staticById.get(item.id) || {};
         return { ...item, category: "Frasco inteiro", terms: meta.terms || "" };
       }));
-    const tokens = normalize(query).split(/\s+/).filter(Boolean);
-    const matches = query ? rows.filter(function (product) {
+    const suggestion = query && !selectedSuggestion && searchAssist && typeof searchAssist.findSuggestion === "function"
+      ? searchAssist.findSuggestion(rows, query)
+      : null;
+    if (selectedSuggestion) showSuggestion({ name: selectedSuggestion });
+    else if (suggestion) showSuggestion(suggestion);
+    const tokens = normalize(effectiveQuery).split(/\s+/).filter(Boolean);
+    const matches = effectiveQuery ? rows.filter(function (product) {
       const searchable = normalize(product.name + " " + product.brand + " " + product.category + " " + product.terms);
       return tokens.every(function (token) { return searchable.includes(token); });
     }) : rows;
-    if (title) title.textContent = query ? "Resultados para “" + query + "”" : "Catálogo publicado";
+    if (title) title.textContent = effectiveQuery ? "Resultados para “" + effectiveQuery + "”" : "Catálogo publicado";
     if (count) count.textContent = matches.length +
       (query ? (matches.length === 1 ? " resultado" : " resultados") : " fragrâncias");
     if (!results) return;
     if (!matches.length) {
       const empty = document.createElement("div"); empty.className = "empty-state";
       const strong = document.createElement("strong");
-      strong.textContent = query ? "Nenhuma fragrância encontrada." : "Nenhuma fragrância publicada.";
+      strong.textContent = effectiveQuery ? "Nenhuma fragrância encontrada." : "Nenhuma fragrância publicada.";
       empty.append(strong);
-      if (query) empty.append(document.createTextNode(" Confira a escrita ou tente pesquisar parte do nome ou a marca."));
-      results.replaceChildren(empty); return;
+      results.replaceChildren(empty);
+      if (effectiveQuery) showAlternatives(rows);
+      return;
     }
     results.replaceChildren(...matches.map(renderCard));
   }).catch(showError);
