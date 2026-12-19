@@ -83,6 +83,8 @@
           price: firstVolume.price,
           priceOnRequest: firstVolume.price === null,
         };
+        // Static price maps must never travel with a record fetched from Supabase.
+        delete record.prices;
         if (isFinitePrice(existing.referencePrice)) record.referencePrice = Number(existing.referencePrice);
         else delete record.referencePrice;
         return [record];

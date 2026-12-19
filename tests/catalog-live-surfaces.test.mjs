@@ -28,6 +28,8 @@ test("keeps Supabase disabled by default and exposes an explicit source selector
   let calls = 0;
   const adapter = loadAdapter(async () => { calls += 1; throw new Error("unexpected"); });
   assert.equal(adapter.getSource(), "static");
+  const enabledAdapter = loadAdapter(async () => response([]), { source: "supabase" });
+  assert.equal(enabledAdapter.getSource(), "supabase");
   const result = await adapter.load({ decants: [{ id: "static" }], fullSize: [] });
   assert.equal(result.source, "static");
   assert.equal(result.decants[0].id, "static");
@@ -128,6 +130,8 @@ test("live kit and search interfaces use database values rather than static pric
   assert.match(adapterSource, /variant\.presentation_type === "decant"/);
   assert.match(adapterSource, /priceFromCents\(variant\.price_cents, variant\.price_on_request\)/);
   assert.match(kitsLive, /variant\.price/);
+  assert.match(homeLive, /existing\.price = amount/);
+  assert.match(kitsLive, /existing\.price = Number\(variant\.price\)/);
   assert.match(searchLive, /catalog\.decants/);
   assert.match(searchLive, /catalog\.fullSize/);
   assert.doesNotMatch(kitsLive, /prices:\s*\{/);

@@ -73,8 +73,13 @@
     if (!Array.isArray(cart)) { setStatus("O carrinho salvo não está disponível.", true); return; }
     const key = product.id + "-" + volume.ml;
     const existing = cart.find(function (item) { return item && item.key === key; });
-    if (existing) existing.qty = (Number(existing.qty) || 0) + 1;
-    else cart.push({
+    if (existing) {
+      existing.qty = (Number(existing.qty) || 0) + 1;
+      existing.name = product.name;
+      existing.brand = product.brand;
+      existing.price = amount;
+      existing.image = product.image || existing.image || "";
+    } else cart.push({
       key, id: product.id, name: product.name, brand: product.brand,
       ml: Number(volume.ml), price: amount, qty: 1, category: "Decant", image: product.image || "",
     });

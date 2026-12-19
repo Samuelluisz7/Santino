@@ -146,7 +146,10 @@
       const existing = cart.find(function (item) { return item && item.key === key; });
       if (existing) {
         existing.qty = (Number(existing.qty) || 0) + quantity;
-        existing.image = existing.image || variant.image || product.image || "";
+        existing.name = product.name;
+        existing.brand = product.brand;
+        existing.price = Number(variant.price);
+        existing.image = variant.image || product.image || existing.image || "";
       } else {
         cart.push({
           key, id: product.id, name: product.name, brand: product.brand,
