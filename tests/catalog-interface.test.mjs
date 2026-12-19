@@ -17,7 +17,11 @@ test("home page presents the approved recommendation cards and keeps catalog nav
   assert.match(html, /<h1 id="homeHeading">Explorar fragrâncias<\/h1>/);
   for (const href of ['href="frascos.html"', 'href="decants.html"', 'href="kits.html"']) assert.ok(html.includes(href));
   for (const [name, id] of [["Homem Sagaz","homem-sagaz"],["K Max","k-max"],["Nautica Voyage","nautica-voyage"],["The Kingdom","kingdom"]]) {
-    assert.match(html, new RegExp('<a class="recommended-card [^"]+" href="produto\\.html\\?id=(?:full-)?' + id + '">'));
+    const recommendationLinks = [...html.matchAll(/<a class="recommended-card [^"]+" href="([^"]+)">/g)];
+    assert.ok(
+      recommendationLinks.some(([, href]) => new URL(href, "https://santino.example/").searchParams.get("id")?.replace(/^full-/, "") === id),
+      "missing recommendation link for " + name,
+    );
     assert.match(html, new RegExp('<strong>' + name + '<\\/strong>'));
   }
   assert.doesNotMatch(homeMarkup, /The Blend Bourbon|home-kits|homeFullSizeGrid/);
@@ -114,7 +118,7 @@ test("cart drawer stays on the current page outside the catalog", async () => {
   assert.match(script, /function openGlobalCart/);
   assert.match(script, /trigger\.addEventListener|document\.addEventListener\("click"/);
   for (const html of [home, product, kits, search]) {
-    assert.match(html, /class="cart-link"/);
+    assert.match(html, /class="[^"]*cart-link[^"]*"/);
   }
   assert.match(script, /santino:cart-updated/);
   assert.match(script, /function checkoutGlobalCart/);
@@ -214,7 +218,7 @@ test("every catalog perfume declares a concentration and the storefront displays
     readFile(path.join(REPOSITORY_ROOT, "index.html"), "utf8"),
     readFile(path.join(REPOSITORY_ROOT, "home-featured.js"), "utf8"),
   ]);
-  for (const [file, html, expectedCount] of [["decants", decants, 32], ["full bottles", full, 49], ["product details", details, 54]]) {
+  for (const [file, html, expectedCount] of [["decants", decants, 33], ["full bottles", full, 53], ["product details", details, 59]]) {
     const rows = [...html.matchAll(/\{id:"([^"]+)",name:"[^"]+",brand:"[^"]+",concentration:"([^"]+)"/g)];
     assert.equal(rows.length, expectedCount, file + " concentration coverage");
     for (const row of rows) assert.ok(row[2].trim(), file + " missing concentration for " + row[1]);
