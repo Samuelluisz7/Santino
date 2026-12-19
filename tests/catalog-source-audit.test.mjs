@@ -6,11 +6,11 @@ const report = await auditCatalogSources();
 
 test("every catalog product has one matching shared detail record", () => {
   assert.deepEqual(report.entries, {
-    decants: 32,
-    fullBottles: 49,
+    decants: 33,
+    fullBottles: 53,
     sharedIds: 27,
-    uniqueProducts: 54,
-    productDetails: 54,
+    uniqueProducts: 59,
+    productDetails: 59,
   });
   assert.deepEqual(report.duplicates, {
     decants: 0,
@@ -28,6 +28,19 @@ test("cross-catalog differences are explicit and cannot silently drift", () => {
       "essencial-sentir",
       "eudora-h-acqua",
       "fakhar-black",
+      "full-afnan-9pm",
+      "full-asad",
+      "full-asad-bourbon",
+      "full-cebolinha",
+      "full-clash",
+      "full-eros",
+      "full-eudora-h-acqua",
+      "full-invictus",
+      "full-le-male",
+      "full-myslf",
+      "full-nautica-voyage",
+      "full-quasar-ice",
+      "full-sauvage",
       "homem-dom",
       "homem-essence",
       "homem-sagaz",
