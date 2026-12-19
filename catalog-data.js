@@ -83,7 +83,7 @@
           name: product.name,
           brand: product.brand || existing.brand || "",
           concentration: existing.concentration || "Não informada",
-          image: product.image_url || firstVariant.image_url || existing.image || "",
+          image: firstVariant.image_url || product.image_url || existing.image || "",
           description: product.description || existing.description || "",
           tag: product.badge || existing.tag || "",
           volumes,
