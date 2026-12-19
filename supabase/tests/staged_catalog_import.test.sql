@@ -127,5 +127,14 @@ select is(
   'all seven new variants remain inactive pending commercial review'
 );
 
+select is(
+  (select count(*)::integer from public.product_variants v
+   join public.products p on p.id = v.product_id
+   where p.slug in ('le-male', 'full-malbec-pure-gold', 'full-malbec-bleu', 'full-malbec-magnetic', 'full-malbec-black')
+     and (v.price_on_request or v.price_cents is null or v.price_cents <= 0)),
+  0,
+  'all new variants have explicit positive source prices'
+);
+
 select * from finish();
 rollback;
