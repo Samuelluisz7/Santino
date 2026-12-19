@@ -28,6 +28,10 @@ test("copies website files and excludes repository-only folders", async (t) => {
   await writeFile(path.join(sourceRoot, ".env"), "must not be published");
   await writeFile(path.join(sourceRoot, ".nojekyll"), "");
 
+  const fullSizeImagesDirectory = path.join(sourceRoot, "imagens-perfumes-inteiros");
+  await mkdir(fullSizeImagesDirectory);
+  await writeFile(path.join(fullSizeImagesDirectory, "le-male.png"), "public full-size image");
+
   const assetsDirectory = path.join(sourceRoot, "assets");
   await mkdir(path.join(assetsDirectory, "nested"), { recursive: true });
   await writeFile(path.join(assetsDirectory, "nested", "hero.webp"), "public image");
@@ -42,8 +46,9 @@ test("copies website files and excludes repository-only folders", async (t) => {
 
   const copied = await buildPagesSite(sourceRoot, outputRoot);
 
-  assert.deepEqual(copied.sort(), ["assets", "index.html", "robots.txt", "santino-ui.css"]);
+  assert.deepEqual(copied.sort(), ["assets", "imagens-perfumes-inteiros", "index.html", "robots.txt", "santino-ui.css"]);
   assert.equal(await readFile(path.join(outputRoot, "index.html"), "utf8"), "<h1>SANTINO</h1>");
+  assert.equal(await readFile(path.join(outputRoot, "imagens-perfumes-inteiros", "le-male.png"), "utf8"), "public full-size image");
   assert.equal(await readFile(path.join(outputRoot, "assets", "nested", "hero.webp"), "utf8"), "public image");
   await access(path.join(outputRoot, ".nojekyll"));
 
@@ -87,6 +92,7 @@ test("real Pages build excludes repository documentation and Supabase files", as
   await access(path.join(outputRoot, "home-featured.js"));
   await access(path.join(outputRoot, "home-full-size.js"));
   await access(path.join(outputRoot, "decant-vials.svg"));
+  await access(path.join(outputRoot, "imagens-perfumes-inteiros", "file_0000000090b8820e844f7da009f781b4.png"));
   await access(path.join(outputRoot, "sticky-purchase.css"));
   await access(path.join(outputRoot, "sticky-purchase.js"));
   await access(path.join(outputRoot, ".nojekyll"));
