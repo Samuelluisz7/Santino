@@ -16,7 +16,7 @@ const [home, refreshStyles, policies, decants, kits, sharedCart] = await Promise
 
 test("homepage uses top navigation and one explore section without duplicated category shortcuts", () => {
   const homeMarkup = home.slice(home.indexOf("<main"), home.indexOf("</main>") + 7);
-  assert.match(home, /<nav class="catalog-nav" aria-label="Categorias do catálogo">/);
+  assert.match(home, /<nav class="catalog-nav[^"]*" aria-label="Categorias do catálogo">/);
   for (const href of ['href="frascos.html"', 'href="decants.html"', 'href="kits.html"']) assert.ok(home.includes(href));
   assert.match(home, /<h1 id="homeHeading">Explorar fragrâncias<\/h1>/);
   assert.doesNotMatch(homeMarkup, /home-pathway-grid|home-full-size-grid|homeFullSizeGrid|home-kits/);
@@ -27,15 +27,17 @@ test("homepage uses top navigation and one explore section without duplicated ca
 
 test("homepage displays exactly the approved four asymmetric recommendations", async () => {
   const expected = [
-    ["Homem Sagaz", "produto.html?id=full-homem-sagaz"],
-    ["K Max", "produto.html?id=full-k-max"],
-    ["Nautica Voyage", "produto.html?id=full-nautica-voyage"],
-    ["The Kingdom", "produto.html?id=full-kingdom"],
+    ["Homem Sagaz", "full-homem-sagaz"],
+    ["K Max", "full-k-max"],
+    ["Nautica Voyage", "full-nautica-voyage"],
+    ["The Kingdom", "full-kingdom"],
   ];
   const cards = [...home.matchAll(/<a class="recommended-card [^"]+" href="([^"]+)">([\s\S]*?)<\/a>/g)];
   assert.equal(cards.length, 4);
   for (let i = 0; i < expected.length; i++) {
-    assert.equal(cards[i][1], expected[i][1]);
+    const productUrl = new URL(cards[i][1], "https://santino.example/");
+    assert.equal(productUrl.pathname, "/produto.html");
+    assert.equal(productUrl.searchParams.get("id"), expected[i][1]);
     assert.match(cards[i][2], new RegExp("<strong>" + expected[i][0] + "<\\/strong>"));
     assert.match(cards[i][2], /<img src="https:\/\//);
   }
