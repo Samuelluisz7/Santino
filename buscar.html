@@ -200,6 +200,7 @@ body:not(.home-page) .results .result-image-fallback{background:transparent!impo
 <footer>
   <div>SANTINO · DECANTS &amp; FRAGRÂNCIAS</div>
 </footer>
+<script src="catalog-data.js?v=20261219-2"></script>
 <script>
 (function(){
   const products = [
@@ -300,6 +301,16 @@ body:not(.home-page) .results .result-image-fallback{background:transparent!impo
   "full-malbec-gold": "https://carrefourbr.vtexassets.com/arquivos/ids/189467637/image-0.jpg?v=638793147047800000"
 };
   products.forEach(function(product){ product.image=IMAGE_BY_PRODUCT_ID[product.id]||""; });
+  window.SANTINO_STATIC_SEARCH_INDEX = products.slice();
+  if (window.SANTINO_CATALOG && window.SANTINO_CATALOG.getSource() === "supabase") {
+    const pending = document.getElementById("searchResults");
+    if (pending) pending.textContent = "Carregando catálogo publicado…";
+    const pendingTitle = document.getElementById("resultsTitle");
+    const pendingCount = document.getElementById("resultCount");
+    if (pendingTitle) pendingTitle.textContent = "Consultando catálogo";
+    if (pendingCount) pendingCount.textContent = "";
+    return;
+  }
 
   function normalize(value){
     return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
@@ -364,6 +375,7 @@ body:not(.home-page) .results .result-image-fallback{background:transparent!impo
   });
 })();
 </script>
+<script src="search-catalog-live.js?v=20261219-1"></script>
 <script src="search.js?v=20261117-1" defer></script>
   <script src="santino-ui.js?v=20261128-3" defer></script>
 </body>

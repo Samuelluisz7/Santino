@@ -1,0 +1,91 @@
+(function () {
+  "use strict";
+  const adapter = window.SANTINO_CATALOG;
+  const configuredSource = window.SANTINO_CATALOG_CONFIG && window.SANTINO_CATALOG_CONFIG.source;
+  const source = adapter && typeof adapter.getSource === "function" ? adapter.getSource() : configuredSource;
+  if (source !== "supabase") return;
+
+  const results = document.getElementById("searchResults");
+  const count = document.getElementById("resultCount");
+  const title = document.getElementById("resultsTitle");
+  const input = document.getElementById("siteSearchInput");
+  const query = String(new URLSearchParams(window.location.search).get("q") || "")
+    .replace(/\s+/g, " ").trim().slice(0, 100);
+  if (input) input.value = query;
+
+  function showError() {
+    if (title) title.textContent = "Catálogo indisponível";
+    if (count) count.textContent = "";
+    if (results) {
+      const message = document.createElement("p");
+      message.className = "empty-state";
+      message.setAttribute("role", "alert");
+      message.textContent = "Não foi possível consultar o catálogo publicado. Atualize a página para tentar novamente.";
+      results.replaceChildren(message);
+    }
+  }
+  if (!adapter || typeof adapter.load !== "function") { showError(); return; }
+  if (results) results.textContent = "Carregando catálogo publicado…";
+
+  function normalize(value) {
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function renderCard(product) {
+    const article = document.createElement("article"); article.className = "result-card";
+    const link = document.createElement("a"); link.className = "result-image-link";
+    link.href = "produto.html?v=20261219-1&id=" + encodeURIComponent(product.id);
+    link.setAttribute("aria-label", "Ver detalhes de " + product.name);
+    const frame = document.createElement("span");
+    frame.className = "result-image" + (product.category === "Decant" ? " result-image-decant" : "");
+    if (product.image) {
+      const image = document.createElement("img"); image.src = product.image;
+      image.alt = (product.category === "Decant" ? "Foto do decant de " : "Frasco inteiro de ") + product.name;
+      image.loading = "lazy"; image.decoding = "async"; image.referrerPolicy = "no-referrer";
+      image.addEventListener("error", function () { image.hidden = true; frame.classList.add("is-missing"); }, { once: true });
+      frame.append(image);
+    } else frame.classList.add("is-missing");
+    const fallback = document.createElement("span"); fallback.className = "result-image-fallback";
+    fallback.setAttribute("aria-hidden", "true"); fallback.textContent = "SANTINO"; frame.append(fallback); link.append(frame);
+    const type = document.createElement("div"); type.className = "result-type"; type.textContent = product.category;
+    const name = document.createElement("h3"); name.textContent = product.name;
+    const brand = document.createElement("div"); brand.className = "result-brand"; brand.textContent = product.brand;
+    const detail = document.createElement("a"); detail.className = "btn"; detail.href = link.href; detail.textContent = "Ver fragrância";
+    article.append(link, type, name, brand, detail); return article;
+  }
+
+  const staticIndex = Array.isArray(window.SANTINO_STATIC_SEARCH_INDEX) ? window.SANTINO_STATIC_SEARCH_INDEX : [];
+  const staticById = new Map(staticIndex.map(function (item) { return [item.id, item]; }));
+  const staticDecants = staticIndex.filter(function (item) { return item.category === "Decant"; });
+  const staticFullSize = staticIndex.filter(function (item) { return item.category === "Frasco inteiro"; });
+  adapter.load({ decants: staticDecants, fullSize: staticFullSize }).then(function (catalog) {
+    if (catalog.error) { showError(); return; }
+    const rows = []
+      .concat(catalog.decants.map(function (item) {
+        const meta = staticById.get(item.id) || {};
+        return { ...item, category: "Decant", terms: meta.terms || "" };
+      }))
+      .concat(catalog.fullSize.map(function (item) {
+        const meta = staticById.get(item.id) || {};
+        return { ...item, category: "Frasco inteiro", terms: meta.terms || "" };
+      }));
+    const tokens = normalize(query).split(/\s+/).filter(Boolean);
+    const matches = query ? rows.filter(function (product) {
+      const searchable = normalize(product.name + " " + product.brand + " " + product.category + " " + product.terms);
+      return tokens.every(function (token) { return searchable.includes(token); });
+    }) : rows;
+    if (title) title.textContent = query ? "Resultados para “" + query + "”" : "Catálogo publicado";
+    if (count) count.textContent = matches.length +
+      (query ? (matches.length === 1 ? " resultado" : " resultados") : " fragrâncias");
+    if (!results) return;
+    if (!matches.length) {
+      const empty = document.createElement("div"); empty.className = "empty-state";
+      const strong = document.createElement("strong");
+      strong.textContent = query ? "Nenhuma fragrância encontrada." : "Nenhuma fragrância publicada.";
+      empty.append(strong);
+      if (query) empty.append(document.createTextNode(" Confira a escrita ou tente pesquisar parte do nome ou a marca."));
+      results.replaceChildren(empty); return;
+    }
+    results.replaceChildren(...matches.map(renderCard));
+  }).catch(showError);
+})();

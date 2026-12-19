@@ -106,9 +106,18 @@ main{padding:24px 14px 42px}.intro{font-size:13px;margin-bottom:21px}.kit-grid{g
 <footer>SANTINO · Decants &amp; Fragrâncias
 <nav class="footer-links"><a href="politicas.html">Políticas e condições de compra</a><a href="https://wa.me/5531996312579" target="_blank" rel="noopener noreferrer">Atendimento via WhatsApp</a></nav>
 </footer>
+<script src="catalog-data.js?v=20261219-2"></script>
+<script src="kits-catalog-live.js?v=20261219-1"></script>
 <script>
 (function(){
 "use strict";
+const catalogSource = window.SANTINO_CATALOG && window.SANTINO_CATALOG.getSource
+  ? window.SANTINO_CATALOG.getSource()
+  : (window.SANTINO_CATALOG_CONFIG && window.SANTINO_CATALOG_CONFIG.source);
+if (catalogSource === "supabase") {
+  window.SANTINO_KITS_CATALOG.initialize();
+  return;
+}
 const CART_KEY="santino_nobre_cart";
 const currency=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
 const products={
