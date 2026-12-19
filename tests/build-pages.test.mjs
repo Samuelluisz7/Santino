@@ -83,10 +83,19 @@ test("real Pages build excludes repository documentation and Supabase files", as
   await buildPagesSite(REPOSITORY_ROOT, outputRoot);
 
   await access(path.join(outputRoot, "index.html"));
+  const decantsHtml = await readFile(path.join(outputRoot, "decants.html"), "utf8");
+  const productHtml = await readFile(path.join(outputRoot, "produto.html"), "utf8");
+  const leMaleImageUrl = "https://raw.githubusercontent.com/Samuelluisz7/Santino/main/imagens-perfumes-inteiros/file_0000000090b8820e844f7da009f781b4.png";
+  assert.ok(decantsHtml.includes('image:"' + leMaleImageUrl + '"'));
+  assert.ok(productHtml.includes('image:"' + leMaleImageUrl + '"'));
+  assert.ok(!decantsHtml.includes('image:"' + "imagens-perfumes-inteiros/file_0000000090b8820e844f7da009f781b4.png" + '"'));
+  assert.ok(!productHtml.includes('image:"' + "imagens-perfumes-inteiros/file_0000000090b8820e844f7da009f781b4.png" + '"'));
+
   await access(path.join(outputRoot, "search.js"));
   await access(path.join(outputRoot, "home-featured.js"));
   await access(path.join(outputRoot, "home-full-size.js"));
   await access(path.join(outputRoot, "decant-vials.svg"));
+
   await access(path.join(outputRoot, "sticky-purchase.css"));
   await access(path.join(outputRoot, "sticky-purchase.js"));
   await access(path.join(outputRoot, ".nojekyll"));
