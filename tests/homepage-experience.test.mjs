@@ -44,7 +44,7 @@ test("homepage displays exactly the approved four asymmetric recommendations", a
   assert.doesNotMatch(home, /T-Blend Bourbon|the-blend-bourbon/);
   const detail = await readFile(path.join(ROOT, "produto.html"), "utf8");
   for (const [, href] of expected) {
-    const id = new URL(href, "https://santino.example/").searchParams.get("id");
+    const id = href;
     assert.match(detail, new RegExp('id:"' + id + '"|"' + id + '":'));
   }
   assert.match(refreshStyles, /grid-template-columns:repeat\(12,minmax\(0,1fr\)\)/);
