@@ -28,7 +28,9 @@ Depois de auditar e aprovar os produtos e variantes que poderão ser publicados,
 - \`price_cents\` é convertido para reais.
 - Variantes de decant sem preço são omitidas porque o fluxo atual de decants exige preço conhecido.
 - Variantes de frasco com \`price_on_request = true\` permanecem consultáveis e seguem para o fluxo de WhatsApp.
+- Imagens específicas de variantes têm prioridade sobre a imagem geral do produto; a imagem geral é usada como fallback.
 - Concentração e demais informações que ainda não existem no esquema continuam vindo do registro estático correspondente, quando disponível. Não são inventadas.
+- A ausência do módulo de integração preserva o catálogo estático por padrão. Se o modo Supabase tiver sido explicitamente configurado, a página falha fechada e informa a indisponibilidade.
 
 ## Fora do escopo
 
