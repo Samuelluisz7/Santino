@@ -103,6 +103,7 @@
             <label for="santinoGlobalCartDeliveryValue" id="santinoGlobalCartDeliveryLabel">Bairro para entrega em Viçosa</label>
             <input id="santinoGlobalCartDeliveryValue" type="text" maxlength="80" placeholder="Ex.: Centro" autocomplete="off" required aria-describedby="santinoGlobalCartDeliveryHelp">
             <small id="santinoGlobalCartDeliveryHelp">Informe apenas o bairro ou CEP nesta etapa. O endereço completo será solicitado no atendimento, se necessário.</small>
+            <small id="santinoGlobalCartCepResult" aria-live="polite" hidden></small>
             <p id="santinoGlobalCartDeliveryError" role="alert" hidden></p>
           </div>
           <button class="santino-global-cart-checkout" type="button" id="santinoGlobalCartCheckout">Enviar pedido para conferência</button>
@@ -175,6 +176,9 @@
       if (help) help.textContent = "Informe o bairro de Viçosa. A SANTINO confirmará a taxa e o prazo antes do pagamento; o endereço completo será solicitado no atendimento, se necessário.";
     }
     const error = globalCartRoot.querySelector("#santinoGlobalCartDeliveryError");
+    const cepResult = globalCartRoot.querySelector("#santinoGlobalCartCepResult");
+    cartCepLookupSequence += 1;
+    if (cepResult) { cepResult.hidden = true; cepResult.textContent = ""; }
     if (error) { error.hidden = true; error.textContent = ""; }
   }
 
@@ -184,6 +188,42 @@
     if (!type || !input || type.value !== "other") return;
     const digits = input.value.split("").filter(function (character) { return character >= "0" && character <= "9"; }).join("").slice(0, 8);
     input.value = digits.length > 5 ? digits.slice(0, 5) + "-" + digits.slice(5) : digits;
+  }
+
+  let cartCepLookupSequence = 0;
+
+  async function lookupCartCep() {
+    const type = globalCartRoot.querySelector("#santinoGlobalCartDeliveryType");
+    const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
+    const result = globalCartRoot.querySelector("#santinoGlobalCartCepResult");
+    if (!type || !input || !result || type.value !== "other") return;
+    const cep = input.value.replace(/\\D/g, "");
+    const sequence = ++cartCepLookupSequence;
+    result.hidden = false;
+    result.textContent = "";
+    if (cep.length !== 8) {
+      result.textContent = "Digite os 8 números do CEP para consultar a localidade.";
+      return;
+    }
+    result.textContent = "Consultando CEP…";
+    try {
+      const response = await fetch("https://viacep.com.br/ws/" + cep + "/json/");
+      if (!response.ok) throw new Error("cep_lookup_failed");
+      const data = await response.json();
+      if (sequence !== cartCepLookupSequence || input.value.replace(/\\D/g, "") !== cep) return;
+      if (data.erro) {
+        result.textContent = "CEP não encontrado. Confira os números ou solicite a conferência manual.";
+        return;
+      }
+      const locality = [data.localidade, data.uf].filter(Boolean).join(" / ");
+      const neighborhood = data.bairro ? " • " + data.bairro : "";
+      result.textContent = locality
+        ? "Localidade identificada: " + locality + neighborhood + ". Frete e prazo ainda precisam ser cotados."
+        : "CEP localizado. Frete e prazo ainda precisam ser cotados.";
+    } catch (_error) {
+      if (sequence !== cartCepLookupSequence) return;
+      result.textContent = "Não foi possível consultar o CEP agora. O pedido ainda pode ser enviado para conferência manual.";
+    }
   }
 
   function fallbackCopyGlobalCartOrder(message) {
@@ -359,6 +399,7 @@
     globalCartRoot.querySelector("#santinoGlobalCartCopy").addEventListener("click", copyGlobalCartOrder);
     globalCartRoot.querySelector("#santinoGlobalCartDeliveryType").addEventListener("change", updateCartDeliveryMode);
     globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue").addEventListener("input", formatCartCepInput);
+    globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue").addEventListener("blur", lookupCartCep);
     updateCartDeliveryMode();
     document.addEventListener("click", function (event) {
       const trigger = event.target.closest("a.cart-link, button.cart-link, .cart-button, [data-santino-open-cart]");
