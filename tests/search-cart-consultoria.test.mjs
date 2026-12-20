@@ -6,11 +6,12 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const [helperSource, searchPage, liveSearch, sharedCart, orderHelperSource] = await Promise.all([
+const [helperSource, searchPage, liveSearch, sharedCart, sharedCartStyles, orderHelperSource] = await Promise.all([
   readFile(path.join(ROOT, "search-assist.js"), "utf8"),
   readFile(path.join(ROOT, "buscar.html"), "utf8"),
   readFile(path.join(ROOT, "search-catalog-live.js"), "utf8"),
   readFile(path.join(ROOT, "santino-ui.js"), "utf8"),
+  readFile(path.join(ROOT, "santino-ui.css"), "utf8"),
   readFile(path.join(ROOT, "cart-order.js"), "utf8"),
 ]);
 
@@ -231,7 +232,7 @@ test("CEP lookup ignores stale responses after CEP edits or delivery mode change
 test("shared cart uses one scroll area and keeps the volume summary collapsed by default", () => {
   assert.match(sharedCart, /<details class="santino-global-cart-demand-details"[^>]*hidden>/);
   assert.match(sharedCart, /santinoGlobalCartDemandDetails/);
-  assert.match(sharedCart, /display:block!important;[\s\S]*overflow-y:auto!important/);
+  assert.match(sharedCartStyles, /display:block!important;[\s\S]*overflow-y:auto!important/);
   assert.match(sharedCart, /\.santino-global-cart-items\{[\s\S]*overflow:visible!important/);
   assert.match(sharedCart, /\.santino-global-cart-footer\{[\s\S]*overflow:visible!important/);
   assert.match(sharedCart, /Informe o CEP de destino\./);
