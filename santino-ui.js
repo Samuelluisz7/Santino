@@ -68,6 +68,8 @@
   }
 
   let globalCartRoot = null;
+  let globalCartPreviousFocus = null;
+  let globalCartPreviousOverflow = "";
   if (document.querySelector(".cart-link, .cart-button")) {
     globalCartRoot = document.createElement("div");
     globalCartRoot.className = "santino-global-cart";
@@ -357,9 +359,13 @@
   function openGlobalCart() {
     if (!globalCartRoot) return;
     renderGlobalCart();
+    globalCartPreviousFocus = document.activeElement;
+    globalCartPreviousOverflow = document.body.style.overflow;
     globalCartRoot.classList.add("is-open");
     globalCartRoot.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    const panel = globalCartRoot.querySelector(".santino-global-cart-panel");
+    if (panel) panel.scrollTop = 0;
     const closeButton = globalCartRoot.querySelector(".santino-global-cart-close");
     if (closeButton) closeButton.focus();
   }
@@ -368,7 +374,12 @@
     if (!globalCartRoot) return;
     globalCartRoot.classList.remove("is-open");
     globalCartRoot.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
+    document.body.style.overflow = globalCartPreviousOverflow;
+    if (globalCartPreviousFocus && document.contains(globalCartPreviousFocus) &&
+        typeof globalCartPreviousFocus.focus === "function") {
+      globalCartPreviousFocus.focus();
+    }
+    globalCartPreviousFocus = null;
   }
 
   function updateGlobalCartItem(key, action) {
@@ -416,7 +427,34 @@
       openGlobalCart();
     }, true);
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && globalCartRoot.classList.contains("is-open")) closeGlobalCart();
+      if (!globalCartRoot.classList.contains("is-open")) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeGlobalCart();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(globalCartRoot.querySelectorAll(
+        'a[href],button:not([disabled]),select:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])'
+      )).filter(function (element) {
+        return !element.hidden && element.getAttribute("aria-hidden") !== "true" &&
+          element.getClientRects().length > 0;
+      });
+      if (!focusable.length) {
+        event.preventDefault();
+        const panel = globalCartRoot.querySelector(".santino-global-cart-panel");
+        if (panel) panel.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !globalCartRoot.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
     window.addEventListener("storage", function () { updateCartCounters(); renderGlobalCart(); });
     window.addEventListener("santino:cart-updated", function () { updateCartCounters(); renderGlobalCart(); });
