@@ -1869,21 +1869,6 @@ body.santino-menu-open{overflow:hidden}
 
 /* Consultoria SANTINO — uma única ação de busca visível e carrinho transparente. */
 .santino-header-actions [data-santino-focus-search]{display:none!important}
-.santino-global-cart-demand{
- flex:0 1 auto;max-height:112px;overflow:auto;margin:8px 0 10px;padding:9px 12px;
- border:1px solid #504330;background:#191610;color:#d9c9ad;
-}
-.santino-global-cart-demand[hidden]{display:none!important}
-.santino-global-cart-demand-title{display:block;margin:0 0 8px;color:#d8c49f;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
-.santino-global-cart-demand ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.santino-global-cart-demand li{display:flex;align-items:start;justify-content:space-between;gap:10px;padding-bottom:7px;border-bottom:1px solid #302a20}
-.santino-global-cart-demand li:last-child{padding-bottom:0;border-bottom:0}
-.santino-global-cart-demand li span{min-width:0}
-.santino-global-cart-demand li strong,.santino-global-cart-demand li small{display:block}
-.santino-global-cart-demand li strong{color:#f3eadb;font-size:11px}
-.santino-global-cart-demand li small{margin-top:2px;color:#b6a88f;font-size:10px;line-height:1.4}
-.santino-global-cart-demand li em{flex:0 0 auto;max-width:135px;color:#e1bd83;font-size:9px;font-style:normal;line-height:1.4;text-align:right}
-.santino-global-cart-demand>p{margin:9px 0 0;color:#a99e8e;font-size:9px;line-height:1.45}
 .santino-global-cart-shipping-note{
  margin:8px 0 12px;padding:10px 11px;border-left:2px solid #c9b18b;
  background:#1c1913;color:#e1d4bf;font-size:10px;line-height:1.55;
@@ -1898,7 +1883,6 @@ body.santino-menu-open{overflow:hidden}
 .santino-global-cart-copy:hover{border-color:#c9b18b;background:#211d16}
 @media(max-width:520px){
  .santino-global-cart-items{min-height:105px}
- .santino-global-cart-demand{max-height:96px;margin:6px 0 8px;padding:8px}
  .santino-global-cart-footer{max-height:52%;padding-top:10px}
  .santino-global-cart-shipping-note{font-size:9px;padding:9px}
  .santino-global-cart-total span{max-width:54%;font-size:12px}
@@ -1990,47 +1974,6 @@ body.santino-menu-open{overflow:hidden}
   width:64px;
   height:68px;
 }
-.santino-global-cart-demand-details{
-  margin:7px 0 10px;
-  border:1px solid #443b2d;
-  background:#191713;
-}
-.santino-global-cart-demand-details[hidden]{display:none!important}
-.santino-global-cart-demand-details>summary{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  min-height:40px;
-  padding:9px 11px;
-  color:#d9c6a9;
-  font-size:12px;
-  font-weight:600;
-  cursor:pointer;
-  list-style:none;
-}
-.santino-global-cart-demand-details>summary::-webkit-details-marker{display:none}
-.santino-global-cart-demand-details>summary:after{
-  content:"+";
-  color:#c9b18b;
-  font-size:18px;
-}
-.santino-global-cart-demand-details[open]>summary:after{content:"−"}
-.santino-global-cart-demand{
-  max-height:none!important;
-  overflow:visible!important;
-  margin:0;
-  padding:0 11px 10px;
-  border:0;
-  border-top:1px solid #332d23;
-  background:transparent;
-}
-.santino-global-cart-demand-title{display:none}
-.santino-global-cart-demand ul{gap:6px;padding-top:8px}
-.santino-global-cart-demand li{padding-bottom:6px}
-.santino-global-cart-demand>p{
-  margin:7px 0 0;
-  font-size:10px;
-}
 .santino-global-cart-footer{
   display:block;
   max-height:none!important;
@@ -2085,4 +2028,32 @@ body.santino-menu-open{overflow:hidden}
   .santino-global-cart-footer{padding-top:9px}
   .santino-global-cart-shipping-note{font-size:9px}
   .santino-global-cart-delivery{padding:9px}
+}
+
+
+/* Carrinho SANTINO — versão enxuta, sem resumo redundante de volumes. */
+.santino-global-cart-item{
+  grid-template-columns:60px minmax(0,1fr) auto;
+  gap:9px;
+  padding:8px 0;
+}
+.santino-global-cart-image{
+  width:60px;
+  height:62px;
+}
+.santino-global-cart-product>small{margin-top:3px}
+.santino-global-cart-actions{margin-top:6px;gap:5px}
+.santino-global-cart-actions button{min-width:27px;min-height:28px;padding:2px 7px}
+.santino-global-cart-summary>div{margin-bottom:5px}
+.santino-global-cart-summary .santino-global-cart-total{margin-top:7px;padding-top:8px}
+.santino-global-cart-footer{padding-top:9px}
+.santino-global-cart-delivery{margin-top:7px;padding:9px;gap:6px}
+.santino-global-cart-note{margin-top:6px}
+@media(max-width:520px){
+  .santino-global-cart-item{grid-template-columns:54px minmax(0,1fr) auto;gap:8px;padding:8px 0}
+  .santino-global-cart-image{width:54px;height:58px}
+  .santino-global-cart-product>strong{font-size:13px}
+  .santino-global-cart-actions{margin-top:5px}
+  .santino-global-cart-summary .santino-global-cart-total strong{font-size:20px}
+  .santino-global-cart-delivery{padding:8px}
 }
