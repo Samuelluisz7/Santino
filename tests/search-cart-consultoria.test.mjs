@@ -238,4 +238,10 @@ test("shared cart omits redundant volume summary and keeps a single scroll area"
   assert.match(sharedCart, /Informe o bairro para entrega\./);
   assert.doesNotMatch(sharedCart, /Frete desconhecido não é gratuito/);
   assert.match(orderHelperSource, /summarizeDecantDemand/);
+  assert.match(sharedCart, /globalCartPreviousFocus\.focus\(\)/);
+  assert.match(sharedCart, /event\.key === "Escape"/);
+  assert.match(sharedCart, /event\.key !== "Tab"/);
+  assert.match(sharedCartStyles, /@media\(min-width:521px\)/);
+  assert.match(sharedCartStyles, /width:min\(520px,calc\(100vw - 28px\)\)/);
+  assert.match(sharedCartStyles, /@media\(min-width:521px\) and \(max-height:700px\)/);
 });
