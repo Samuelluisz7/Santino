@@ -122,7 +122,7 @@ test("search page preserves the typed text while applying an explicitly selected
 test("shared cart labels the displayed amount as products only, exposes copy, and delegates order calculations", () => {
   const order = createOrderHelpers();
   assert.match(sharedCart, /Total dos produtos, sem frete/);
-  assert.match(sharedCart, /Frete desconhecido não é gratuito/);
+  assert.match(sharedCart, /O frete só entra no total depois que a taxa e o prazo forem confirmados/);
   assert.match(sharedCart, /Enviar pedido para conferência/);
   assert.match(sharedCart, /Copiar pedido/);
   assert.match(sharedCart, /function summarizeDecantDemand\(items\)/);
@@ -130,25 +130,46 @@ test("shared cart labels the displayed amount as products only, exposes copy, an
   assert.ok(sharedCart.includes("function buildGlobalCartMessage(items, delivery)"));
   assert.ok(sharedCart.includes("function copyGlobalCartOrder()"));
   assert.ok(sharedCart.includes("navigator.clipboard.writeText"));
-  assert.ok(orderHelperSource.includes("group.totalMl += volume * quantity"));
-  assert.ok(orderHelperSource.includes("const discount = decantSubtotal >= 80 ? decantSubtotal * 0.10 : 0"));
-  assert.ok(orderHelperSource.includes('item && item.category === "Decant"'));
+  assert.match(orderHelperSource, /function summarizeDecantDemand/);
+  assert.match(orderHelperSource, /decantSubtotal>=80/);
 });
 
 
-test("delivery collection validates local neighborhoods and eight-digit CEPs", () => {
+test("ViaCEP lookup classifies Viçosa locally and other municipalities as carrier shipping", async () => {
   const order = createOrderHelpers();
-  assert.deepEqual(JSON.parse(JSON.stringify(order.validateDelivery("vicosa", "Centro"))), {
-    valid: true, type: "vicosa", label: "Bairro (Viçosa)", value: "Centro"
-  });
-  assert.match(order.validateDelivery("vicosa", "").error, /bairro/);
-  assert.deepEqual(JSON.parse(JSON.stringify(order.validateDelivery("other", "36570-000"))), {
-    valid: true, type: "other", label: "CEP", value: "36570-000"
-  });
-  assert.match(order.validateDelivery("other", "3657").error, /8 números/);
-  assert.match(order.validateDelivery("unknown", "Centro").error, /Selecione/);
+  const local = await order.lookupPostalCode("36574-130", async () => ({
+    ok: true, json: async () => ({ cep: "36574-130", logradouro: "Rua Exemplo", bairro: "Centro", localidade: "Viçosa", uf: "MG" })
+  }));
+  assert.equal(local.postalCode, "36574-130");
+  assert.equal(local.type, "local");
+  assert.equal(local.city, "Viçosa");
+  const external = await order.lookupPostalCode("35590-000", async () => ({
+    ok: true, json: async () => ({ cep: "35590-000", logradouro: "Rua Exemplo", bairro: "Centro", localidade: "Arcos", uf: "MG" })
+  }));
+  assert.equal(external.type, "carrier");
+  assert.equal(external.city, "Arcos");
 });
 
+test("ViaCEP lookup rejects malformed, unknown, and unavailable addresses", async () => {
+  const order = createOrderHelpers();
+  await assert.rejects(order.lookupPostalCode("123"), /8 números/);
+  await assert.rejects(order.lookupPostalCode("12345678", async () => ({ ok: true, json: async () => ({ erro: true }) })), /CEP não encontrado/);
+  await assert.rejects(order.lookupPostalCode("12345678", async () => ({ ok: false, json: async () => ({}) })), /indisponível/);
+});
+
+test("delivery validation requires a resolved CEP and street number", async () => {
+  const order = createOrderHelpers();
+  const address = await order.lookupPostalCode("36574130", async () => ({
+    ok: true, json: async () => ({ cep: "36574-130", logradouro: "Rua Exemplo", bairro: "Centro", localidade: "Viçosa", uf: "MG" })
+  }));
+  assert.match(order.validateDelivery(null, "10", "").error, /Consulte/);
+  assert.match(order.validateDelivery(address, "", "").error, /número/);
+  assert.deepEqual(JSON.parse(JSON.stringify(order.validateDelivery(address, "10", "Casa 2"))), {
+    valid: true, type: "local", label: "Entrega local", postalCode: "36574-130",
+    street: "Rua Exemplo", neighborhood: "Centro", number: "10", complement: "Casa 2",
+    city: "Viçosa", state: "MG"
+  });
+});
 test("decant demand sums every presentation by fragrance without inventing a stock threshold", () => {
   const order = createOrderHelpers();
   const demand = order.summarizeDecantDemand([
@@ -167,26 +188,29 @@ test("order message includes locality, requested volumes and product-only totals
     { name: "Decant A", category: "Decant", ml: 5, qty: 18, price: 5 },
     { name: "Frasco B", category: "Frasco inteiro", ml: 100, qty: 1, price: 200 },
     { name: "Frasco C", category: "Frasco inteiro", ml: 50, qty: 1, price: null },
-  ], { valid: true, label: "Bairro (Viçosa)", value: "Centro" }, value => "R$ " + value.toFixed(2));
-  assert.match(message, /Bairro \(Viçosa\): Centro/);
+  ], { valid: true, type: "local", label: "Entrega local", postalCode: "36574-130", street: "Rua Exemplo", neighborhood: "Centro", number: "10", complement: "", city: "Viçosa", state: "MG" }, value => "R$ " + value.toFixed(2));
+  assert.match(message, /CEP de destino: 36574-130/);
   assert.ok(message.includes("\n"), "the order message must contain real line breaks");
   assert.equal(message.includes("\\n"), false, "the order message must not contain literal backslash-n text");
   assert.match(message, /Decant A — 5 ml ×18 — R\$ 90\.00/);
   assert.match(message, /Desconto nos decants: −R\$ 9\.00/);
-  assert.match(message, /Total conhecido dos produtos, sem frete: R\$ 281\.00/);
+  assert.match(message, /Total dos produtos, sem frete: R\$ 281\.00/);
   assert.match(message, /Frasco C — 50 ml ×1 — preço a confirmar/);
-  assert.match(message, /Frete e prazo: não cotados/);
+  assert.match(message, /Entrega local em Viçosa: taxa e prazo aguardam configuração/);
+  assert.match(message, /Origem de envio cadastrada: 36574-130/);
   const noLocality = order.buildOrderMessage([], null, value => "R$ " + value.toFixed(2));
-  assert.match(noLocality, /Localidade: não informada/);
+  assert.match(noLocality, /Destino: não informado/);
 });
 
 test("cart requires a neighborhood or CEP before sending and keeps copy available", () => {
-  assert.match(sharedCart, /id="santinoGlobalCartDeliveryType"/);
-  assert.match(sharedCart, /id="santinoGlobalCartDeliveryValue"/);
+  assert.match(sharedCart, /id="santinoGlobalCartPostalCode"/);
+  assert.match(sharedCart, /id="santinoGlobalCartLookupCep"/);
+  assert.match(sharedCart, /id="santinoGlobalCartAddressNumber"/);
+  assert.match(sharedCart, /lookupCartPostalCode/);
   assert.match(sharedCart, /currentCartDelivery\(true\)/);
   assert.match(sharedCart, /currentCartDelivery\(false\)/);
   assert.match(sharedCart, /window\.SANTINO_ORDER_HELPERS/);
   assert.doesNotMatch(sharedCart, /GLOBAL_CART_HIGH_VOLUME_ML/);
   assert.doesNotMatch(sharedCart, /group\.totalMl > 100/);
-  assert.match(orderHelperSource, /Frete e prazo: não cotados/);
+  assert.match(orderHelperSource, /peso e dimensões reais dos produtos embalados/);
 });

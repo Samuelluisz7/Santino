@@ -27,7 +27,7 @@ test("create-order rejects malformed input and never handles payment", () => {
 });
 
 test("create-order allows the current Cloudflare host and the legacy GitHub Pages host only", () => {
-  assert.match(source, /https:\/\/emsantino-1jm\.pages\.dev/);
+  assert.match(source, /https:\/\/santino-1jm\.pages\.dev/);
   assert.match(source, /https:\/\/samuelluisz7\.github\.io/);
   assert.match(source, /allowedOrigins\.has\(origin\)/);
   assert.match(source, /Vary.*Origin/);
