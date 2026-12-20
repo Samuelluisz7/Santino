@@ -190,3 +190,15 @@ test("cart requires a neighborhood or CEP before sending and keeps copy availabl
   assert.doesNotMatch(sharedCart, /group\.totalMl > 100/);
   assert.match(orderHelperSource, /Frete e prazo: não cotados/);
 });
+
+
+test("CEP lookup is wired into the delivery form and never presents an unquoted shipping price", () => {
+  assert.match(sharedCart, /id="santinoGlobalCartCepResult"/);
+  assert.match(sharedCart, /async function lookupCartCep\(\)/);
+  assert.match(sharedCart, /https:\\/\\/viacep\\.com\\.br\\/ws\\//);
+  assert.match(sharedCart, /Localidade identificada:/);
+  assert.match(sharedCart, /Frete e prazo ainda precisam ser cotados/);
+  assert.match(sharedCart, /addEventListener\("blur", lookupCartCep\)/);
+  assert.match(sharedCart, /pedido ainda pode ser enviado para conferência manual/);
+  assert.match(orderHelperSource, /Frete e prazo: não cotados; não incluídos no total/);
+});
