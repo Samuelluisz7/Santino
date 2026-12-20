@@ -101,9 +101,9 @@
               <option value="vicosa">Viçosa — entrega local</option>
               <option value="other">Outra cidade — envio</option>
             </select>
-            <label for="santinoGlobalCartDeliveryValue" id="santinoGlobalCartDeliveryLabel">Bairro para entrega em Viçosa</label>
-            <input id="santinoGlobalCartDeliveryValue" type="text" maxlength="80" placeholder="Ex.: Centro" autocomplete="off" required aria-describedby="santinoGlobalCartDeliveryHelp">
-            <small id="santinoGlobalCartDeliveryHelp">Informe o bairro ou CEP.</small>
+            <label for="santinoGlobalCartDeliveryValue" id="santinoGlobalCartDeliveryLabel">Bairro para entrega em Viçosa (opcional)</label>
+            <input id="santinoGlobalCartDeliveryValue" type="text" maxlength="80" placeholder="Ex.: Centro" autocomplete="off" aria-describedby="santinoGlobalCartDeliveryHelp">
+            <small id="santinoGlobalCartDeliveryHelp">Opcional nesta etapa. A entrega será confirmada no atendimento.</small>
             <p id="santinoGlobalCartDeliveryError" role="alert" hidden></p>
             <p id="santinoGlobalCartCepStatus" class="santino-global-cart-cep-status" role="status" aria-live="polite" hidden></p>
           </div>
@@ -135,7 +135,7 @@
     const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
     const error = globalCartRoot.querySelector("#santinoGlobalCartDeliveryError");
     const raw = input ? input.value : "";
-    if (!requireValue && !String(raw).trim()) {
+    if (!String(raw).trim()) {
       if (error) { error.hidden = true; error.textContent = ""; }
       return null;
     }
@@ -165,19 +165,19 @@
     const help = globalCartRoot.querySelector("#santinoGlobalCartDeliveryHelp");
     if (!type || !label || !input) return;
     if (type.value === "other") {
-      label.textContent = "CEP de destino";
+      label.textContent = "CEP de destino (opcional)";
       input.placeholder = "00000-000";
       input.maxLength = 9;
       input.inputMode = "numeric";
       input.autocomplete = "postal-code";
-      if (help) help.textContent = "Informe o CEP de destino.";
+      if (help) help.textContent = "Opcional nesta etapa. O envio será cotado no atendimento.";
     } else {
-      label.textContent = "Bairro para entrega em Viçosa";
+      label.textContent = "Bairro para entrega em Viçosa (opcional)";
       input.placeholder = "Ex.: Centro";
       input.maxLength = 80;
       input.inputMode = "text";
       input.autocomplete = "off";
-      if (help) help.textContent = "Informe o bairro para entrega.";
+      if (help) help.textContent = "Opcional nesta etapa. A entrega será combinada no atendimento.";
     }
     cartCepLookupSequence += 1;
     cartCepLookup = null;
@@ -397,8 +397,8 @@
   function checkoutGlobalCart() {
     const items = readCartItems();
     if (!items.length) { showGlobalCartToast("Adicione ao menos um produto ao carrinho."); return; }
-    const delivery = currentCartDelivery(true);
-    if (!delivery || delivery === false) { showGlobalCartToast("Informe o bairro ou CEP para solicitar a cotação da entrega."); return; }
+    const delivery = currentCartDelivery(false);
+    if (delivery === false) { showGlobalCartToast("Confira o bairro ou CEP informado."); return; }
     const message = buildGlobalCartMessage(items, delivery);
     window.open("https://wa.me/5531996312579?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
   }
