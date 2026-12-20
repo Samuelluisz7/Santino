@@ -85,10 +85,6 @@
           <div class="santino-global-cart-goal-meta"><span id="santinoGlobalCartGoalValue"></span><span>Meta: R$ 80,00</span></div>
         </div>
         <div class="santino-global-cart-items" id="santinoGlobalCartItems"></div>
-        <details class="santino-global-cart-demand-details" id="santinoGlobalCartDemandDetails" hidden>
-          <summary>Ver resumo de volumes</summary>
-          <div class="santino-global-cart-demand" id="santinoGlobalCartDemand" hidden></div>
-        </details>
         <footer class="santino-global-cart-footer">
           <div class="santino-global-cart-summary">
             <div><span>Subtotal</span><strong id="santinoGlobalCartSubtotal"></strong></div>
@@ -119,13 +115,6 @@
 
   function globalCartMoney(value) {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
-  }
-
-  function summarizeDecantDemand(items) {
-    const helpers = window.SANTINO_ORDER_HELPERS;
-    return helpers && typeof helpers.summarizeDecantDemand === "function"
-      ? helpers.summarizeDecantDemand(items)
-      : [];
   }
 
   function buildGlobalCartMessage(items, delivery) {
@@ -344,24 +333,6 @@
     const pending = globalCartRoot.querySelector("#santinoGlobalCartPending");
     pending.hidden = pendingItems === 0;
     pending.textContent = pendingItems ? pendingItems + " item(ns) aguardam confirmação de preço." : "";
-    const demandPanel = globalCartRoot.querySelector("#santinoGlobalCartDemand");
-    const demandDetails = globalCartRoot.querySelector("#santinoGlobalCartDemandDetails");
-    const demandDetailsSummary = demandDetails ? demandDetails.querySelector("summary") : null;
-    const demand = summarizeDecantDemand(items);
-    demandPanel.hidden = demand.length === 0;
-    if (demandDetails) demandDetails.hidden = demand.length === 0;
-    if (demandDetailsSummary) {
-      demandDetailsSummary.textContent = demand.length
-        ? "Ver resumo de volumes (" + demand.length + " fragrâncias)"
-        : "Resumo de volumes";
-    }
-    demandPanel.innerHTML = demand.length
-      ? '<ul>' +
-        demand.map(function (group) {
-          return '<li><span><strong>' + globalCartEscape(group.name) + '</strong><small>' +
-            globalCartEscape(group.brand) + ' · ' + group.totalMl + ' ml · ' + group.units + ' un.</small></span></li>';
-        }).join("") + '</ul><p>Volumes solicitados; disponibilidade confirmada no atendimento.</p>'
-      : "";
     const list = globalCartRoot.querySelector("#santinoGlobalCartItems");
     if (!items.length) {
       list.innerHTML = '<div class="santino-global-cart-empty"><span aria-hidden="true">✦</span><strong>Seu carrinho está vazio.</strong><p>Escolha uma fragrância para começar sua compra.</p><div class="santino-global-cart-empty-actions"><a href="frascos.html">Ver frascos inteiros</a><a href="decants.html">Explorar decants</a></div></div>';
