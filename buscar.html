@@ -152,11 +152,32 @@ body:not(.home-page) .results .result-image-fallback{background:transparent!impo
 
 <style id="search-assist-styles">
 .search-assist{
- margin:-12px 0 24px;padding:11px 14px;border:1px solid #62513a;
- background:#1b1812;color:#e2d4bd;font-size:13px;line-height:1.55;
+ display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+ margin:2px 0 24px;padding:13px 15px;
+ border:1px solid #514532;border-left:2px solid #c9b18b;
+ border-radius:4px;background:linear-gradient(110deg,#1d1a15 0%,#151411 100%);
+ color:#eee5d7;font-size:13px;line-height:1.5;
 }
 .search-assist[hidden]{display:none!important}
-.search-assist a{color:#e6c99a;font-weight:700;text-underline-offset:3px}
+.search-assist-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #65543a;border-radius:50%;color:#d4bb8e;font-size:15px}
+.search-assist-copy{display:grid;gap:2px;flex:1 1 180px;min-width:0}
+.search-assist-kicker{color:#b9a27b;font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.search-assist-copy strong{color:#f4ead9;font:500 19px/1.2 Georgia,"Times New Roman",serif}
+.search-assist-copy small{color:#aaa092;font-size:11px}
+.search-assist-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:38px;padding:8px 12px;border:1px solid #8c7652;border-radius:3px;background:#c9b18b;color:#171512;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background .18s,border-color .18s}
+.search-assist-action:hover{background:#dfcba9;border-color:#dfcba9}
+.search-assist.is-applied{border-left-color:#9caa83}
+.search-assist.is-applied .search-assist-icon{color:#b7c49e;border-color:#657052}
+.search-alternatives{grid-column:1/-1}
+.search-alternatives nav{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.search-alternatives nav a{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border:1px solid #716044;color:#e9ddca;text-decoration:none;font-size:12px}
+.search-alternatives nav a:hover{border-color:#c9b18b;background:#211d16}
+@media(max-width:520px){
+ .search-assist{gap:9px;padding:12px}
+ .search-assist-icon{flex-basis:27px;width:27px;height:27px}
+ .search-assist-copy strong{font-size:18px}
+ .search-assist-action{width:100%;margin-left:36px}
+}
 .search-alternatives{grid-column:1/-1}
 .search-alternatives nav{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
 .search-alternatives nav a{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border:1px solid #716044;color:#e9ddca;text-decoration:none;font-size:12px}
@@ -348,14 +369,37 @@ body:not(.home-page) .results .result-image-fallback{background:transparent!impo
   if (input) input.value = query;
   function showSuggestion(suggestion) {
     if (!suggestionNode || !suggestion) return;
-    const text = selectedSuggestion
-      ? "Você pesquisou “" + query + "”. Exibindo resultados para “" + selectedSuggestion + "”."
-      : "Você quis dizer ";
-    suggestionNode.replaceChildren(document.createTextNode(text));
+    suggestionNode.replaceChildren();
+    suggestionNode.classList.toggle("is-applied", Boolean(selectedSuggestion));
+
+    const icon = document.createElement("span");
+    icon.className = "search-assist-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = selectedSuggestion ? "✓" : "✳";
+
+    const copy = document.createElement("span");
+    copy.className = "search-assist-copy";
+    const kicker = document.createElement("span");
+    kicker.className = "search-assist-kicker";
+    kicker.textContent = selectedSuggestion ? "Correção aplicada" : "Sugestão de busca";
+    const term = document.createElement("strong");
+    term.textContent = selectedSuggestion || suggestion.name;
+    const detail = document.createElement("small");
+    detail.textContent = selectedSuggestion
+      ? "Resultados exibidos para a grafia corrigida."
+      : "Você quis dizer? Confira a grafia sugerida para sua pesquisa.";
+    copy.append(kicker, term, detail);
+    suggestionNode.append(icon, copy);
+
     if (!selectedSuggestion) {
       const link = document.createElement("a");
+      link.className = "search-assist-action";
       link.href = "buscar.html?q=" + encodeURIComponent(query) + "&suggest=" + encodeURIComponent(suggestion.name);
-      link.textContent = suggestion.name + "?";
+      link.append(document.createTextNode("Buscar por " + suggestion.name));
+      const arrow = document.createElement("span");
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+      link.append(arrow);
       suggestionNode.append(link);
     }
     suggestionNode.hidden = false;
