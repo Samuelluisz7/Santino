@@ -1935,3 +1935,17 @@ body.santino-menu-open{overflow:hidden}
  .santino-global-cart-delivery{padding:9px;gap:6px}
  .santino-global-cart-delivery select,.santino-global-cart-delivery input{min-height:46px;font-size:14px}
 }
+
+
+/* Identificação automática do CEP no resumo de entrega. */
+.santino-global-cart-cep-status{
+  margin:0;
+  padding:9px 11px;
+  border:1px solid rgba(178,151,103,.35);
+  border-radius:8px;
+  color:var(--santino-text,#e9e1d2);
+  background:rgba(178,151,103,.08);
+  font-size:12px;
+  line-height:1.5;
+}
+.santino-global-cart-cep-status[hidden]{display:none!important}
