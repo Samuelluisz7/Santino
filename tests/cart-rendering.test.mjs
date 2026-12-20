@@ -36,3 +36,13 @@ test("shared cart renders escaped product data and a compact empty state", async
   assert.match(styles, /\.santino-global-cart-footer\[hidden\]\{display:none!important\}/);
   assert.match(styles, /\.santino-global-cart-empty/);
 });
+
+test("shared cart allows checkout without a destination and keeps entered destinations validated", async () => {
+  const shared = await readFile(path.join(ROOT, "santino-ui.js"), "utf8");
+  assert.match(shared, /currentCartDelivery\(false\)/);
+  assert.match(shared, /if \(!String\(raw\)\.trim\(\)\)[\s\S]*?return null;/);
+  assert.match(shared, /if \(delivery === false\) \{ showGlobalCartToast\("Confira o bairro ou CEP informado\."/);
+  assert.match(shared, /Bairro para entrega em Viçosa \(opcional\)/);
+  assert.match(shared, /CEP de destino \(opcional\)/);
+  assert.doesNotMatch(shared, /santinoGlobalCartDeliveryValue[^>]*required/);
+});
