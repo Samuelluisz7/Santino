@@ -54,6 +54,21 @@
     return { valid: false, error: "Selecione se a entrega será em Viçosa ou em outra cidade." };
   }
 
+  function normalizeCepLookup(data, expectedCep) {
+    if (!data || typeof data !== "object") return null;
+    const cep = String(data.cep || "").replace(/\\D/g, "");
+    const city = String(data.city || "").trim();
+    const state = String(data.state || "").trim().toUpperCase();
+    if (cep !== String(expectedCep || "").replace(/\\D/g, "") ||
+        !/^\\d{8}$/.test(cep) || !city || !/^[A-Z]{2}$/.test(state)) return null;
+    return {
+      city: city.slice(0, 100),
+      state: state,
+      neighborhood: String(data.neighborhood || "").trim().slice(0, 100),
+      street: String(data.street || "").trim().slice(0, 140)
+    };
+  }
+
   function buildOrderMessage(items, delivery, formatMoney) {
     const rows = Array.isArray(items) ? items : [];
     const money = typeof formatMoney === "function"
@@ -88,6 +103,11 @@
     const locality = delivery && delivery.valid
       ? delivery.label + ": " + delivery.value
       : "Localidade: não informada; completar para cotação do frete";
+    const destination = delivery && delivery.city && delivery.state
+      ? "Destino identificado pelo CEP: " + delivery.city + " / " + delivery.state +
+        (delivery.neighborhood ? " — " + delivery.neighborhood : "") +
+        (delivery.street ? " — " + delivery.street : "")
+      : null;
     return [
       "Gostaria de enviar este pedido para conferência:",
       "",
@@ -97,6 +117,7 @@
       demandLines.length ? demandLines.join("\n") : null,
       "",
       locality,
+      destination,
       "Subtotal dos produtos com preço conhecido: " + money(knownSubtotal),
       "Desconto nos decants: " + (discount > 0 ? "−" + money(discount) : "não aplicado"),
       "Total conhecido dos produtos, sem frete: " + money(knownSubtotal - discount),
@@ -109,6 +130,7 @@
   root.SANTINO_ORDER_HELPERS = Object.freeze({
     summarizeDecantDemand: summarizeDecantDemand,
     validateDelivery: validateDelivery,
+    normalizeCepLookup: normalizeCepLookup,
     buildOrderMessage: buildOrderMessage
   });
 })(window);
