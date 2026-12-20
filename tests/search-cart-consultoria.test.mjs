@@ -195,7 +195,7 @@ test("order message includes locality, requested volumes and product-only totals
   assert.equal(message.includes("\\n"), false, "the order message must not contain literal backslash-n text");
   assert.match(message, /Decant A — 5 ml ×18 — R\$ 90\.00/);
   assert.match(message, /Desconto nos decants: −R\$ 9\.00/);
-  assert.match(message, /Total conhecido dos produtos, sem frete: R\$ 281\.00/);
+  assert.match(message, /Total dos produtos, sem frete: R\$ 281\.00/);
   assert.match(message, /Frasco C — 50 ml ×1 — preço a confirmar/);
   assert.match(message, /Entrega local em Viçosa: taxa e prazo aguardam configuração/);
   assert.match(message, /Origem de envio cadastrada: 36574-130/);
