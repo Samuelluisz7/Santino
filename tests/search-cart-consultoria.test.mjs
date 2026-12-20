@@ -124,7 +124,7 @@ test("shared cart labels the displayed amount as products only, exposes copy, an
   const order = createOrderHelpers();
   assert.match(sharedCart, /Total sem frete/);
   assert.match(sharedCart, /Frete não incluído\. Valor e prazo confirmados antes do pagamento\./);
-  assert.match(sharedCart, /id="santinoGlobalCartDemandDetails"/);
+  assert.doesNotMatch(sharedCart, /santinoGlobalCartDemandDetails|santinoGlobalCartDemand|Ver resumo de volumes/);
   assert.match(sharedCart, /Ver resumo de volumes/);
   assert.match(sharedCart, /Enviar pedido para conferência/);
   assert.match(sharedCart, /Copiar pedido/);
