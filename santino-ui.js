@@ -67,6 +67,9 @@
     });
   }
 
+  let currentCartAddress = null;
+  let cartCepLookupRequest = 0;
+
   let globalCartRoot = null;
   if (document.querySelector(".cart-link, .cart-button")) {
     globalCartRoot = document.createElement("div");
@@ -93,16 +96,24 @@
             <div class="santino-global-cart-total"><span>Total dos produtos, sem frete</span><strong id="santinoGlobalCartTotal"></strong></div>
             <p id="santinoGlobalCartPending" hidden></p>
           </div>
-          <p class="santino-global-cart-shipping-note">Este total não inclui frete. Para entrega em Viçosa, informe o bairro; para outras cidades, informe o CEP. A SANTINO confirmará custo e prazo antes do pagamento. Frete desconhecido não é gratuito.</p>
+          <p class="santino-global-cart-shipping-note">Informe o CEP para identificar automaticamente o endereço. O frete só entra no total depois que a taxa e o prazo forem confirmados.</p>
           <div class="santino-global-cart-delivery">
-            <label for="santinoGlobalCartDeliveryType">Local da entrega</label>
-            <select id="santinoGlobalCartDeliveryType" aria-describedby="santinoGlobalCartDeliveryHelp">
-              <option value="vicosa">Viçosa — entrega local</option>
-              <option value="other">Outra cidade — envio</option>
-            </select>
-            <label for="santinoGlobalCartDeliveryValue" id="santinoGlobalCartDeliveryLabel">Bairro para entrega em Viçosa</label>
-            <input id="santinoGlobalCartDeliveryValue" type="text" maxlength="80" placeholder="Ex.: Centro" autocomplete="off" required aria-describedby="santinoGlobalCartDeliveryHelp">
-            <small id="santinoGlobalCartDeliveryHelp">Informe apenas o bairro ou CEP nesta etapa. O endereço completo será solicitado no atendimento, se necessário.</small>
+            <label for="santinoGlobalCartPostalCode">CEP de destino</label>
+            <div class="santino-global-cart-cep-row">
+              <input id="santinoGlobalCartPostalCode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" aria-describedby="santinoGlobalCartDeliveryHelp" required>
+              <button id="santinoGlobalCartLookupCep" type="button">Consultar CEP</button>
+            </div>
+            <div class="santino-global-cart-address" id="santinoGlobalCartAddress" hidden aria-live="polite">
+              <span class="santino-global-cart-address-label">ENDEREÇO IDENTIFICADO</span>
+              <strong id="santinoGlobalCartAddressStreet"></strong>
+              <span id="santinoGlobalCartAddressLocation"></span>
+              <label for="santinoGlobalCartAddressNumber">Número</label>
+              <input id="santinoGlobalCartAddressNumber" type="text" maxlength="20" autocomplete="address-line2" placeholder="Número do imóvel" required>
+              <label for="santinoGlobalCartAddressComplement">Complemento (opcional)</label>
+              <input id="santinoGlobalCartAddressComplement" type="text" maxlength="80" autocomplete="address-line3" placeholder="Apartamento, bloco, referência">
+              <p id="santinoGlobalCartRouteStatus" class="santino-global-cart-route-status"></p>
+            </div>
+            <small id="santinoGlobalCartDeliveryHelp">A consulta preenche rua, bairro e cidade. Depois, informe o número do endereço.</small>
             <p id="santinoGlobalCartDeliveryError" role="alert" hidden></p>
           </div>
           <button class="santino-global-cart-checkout" type="button" id="santinoGlobalCartCheckout">Enviar pedido para conferência</button>
@@ -132,58 +143,98 @@
     return helpers.buildOrderMessage(items, delivery, globalCartMoney);
   }
 
-  function currentCartDelivery(requireValue) {
-    const type = globalCartRoot.querySelector("#santinoGlobalCartDeliveryType");
-    const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
+  function setCartDeliveryError(message) {
     const error = globalCartRoot.querySelector("#santinoGlobalCartDeliveryError");
-    const raw = input ? input.value : "";
-    if (!requireValue && !String(raw).trim()) {
-      if (error) { error.hidden = true; error.textContent = ""; }
+    if (!error) return;
+    error.textContent = message || "";
+    error.hidden = !message;
+  }
+
+  function clearCartAddress() {
+    currentCartAddress = null;
+    const address = globalCartRoot.querySelector("#santinoGlobalCartAddress");
+    if (address) address.hidden = true;
+    const status = globalCartRoot.querySelector("#santinoGlobalCartRouteStatus");
+    if (status) status.textContent = "";
+    const button = globalCartRoot.querySelector("#santinoGlobalCartLookupCep");
+    if (button) { button.disabled = false; button.textContent = "Consultar CEP"; }
+  }
+
+  async function lookupCartPostalCode() {
+    const input = globalCartRoot.querySelector("#santinoGlobalCartPostalCode");
+    const button = globalCartRoot.querySelector("#santinoGlobalCartLookupCep");
+    const addressPanel = globalCartRoot.querySelector("#santinoGlobalCartAddress");
+    const helpers = window.SANTINO_ORDER_HELPERS;
+    const requestId = ++cartCepLookupRequest;
+    if (!helpers || typeof helpers.lookupPostalCode !== "function") {
+      setCartDeliveryError("A consulta de CEP não está disponível. Atualize a página e tente novamente.");
+      return;
+    }
+    currentCartAddress = null;
+    addressPanel.hidden = true;
+    button.disabled = true;
+    button.textContent = "Consultando…";
+    setCartDeliveryError("");
+    try {
+      const result = await helpers.lookupPostalCode(input ? input.value : "");
+      if (requestId !== cartCepLookupRequest) return;
+      currentCartAddress = result;
+      input.value = result.postalCode;
+      globalCartRoot.querySelector("#santinoGlobalCartAddressStreet").textContent =
+        [result.street, result.neighborhood].filter(Boolean).join(" · ") || "Logradouro não informado pelo CEP";
+      globalCartRoot.querySelector("#santinoGlobalCartAddressLocation").textContent =
+        result.city + "/" + result.state + " · CEP " + result.postalCode;
+      globalCartRoot.querySelector("#santinoGlobalCartRouteStatus").textContent = result.type === "local"
+        ? "Entrega local identificada em Viçosa/MG. A taxa e o prazo locais ainda precisam ser configurados e confirmados."
+        : "Envio para outra cidade identificado. A cotação da transportadora depende do cadastro dos pesos e dimensões reais dos produtos embalados.";
+      addressPanel.hidden = false;
+      globalCartRoot.querySelector("#santinoGlobalCartAddressNumber").focus();
+    } catch (error) {
+      if (requestId === cartCepLookupRequest) {
+        clearCartAddress();
+        setCartDeliveryError(error && error.message ? error.message : "Não foi possível consultar o CEP.");
+      }
+    } finally {
+      if (requestId === cartCepLookupRequest) {
+        button.disabled = false;
+        button.textContent = "Consultar CEP";
+      }
+    }
+  }
+
+  function currentCartDelivery(requireValue) {
+    const input = globalCartRoot.querySelector("#santinoGlobalCartPostalCode");
+    const number = globalCartRoot.querySelector("#santinoGlobalCartAddressNumber");
+    const complement = globalCartRoot.querySelector("#santinoGlobalCartAddressComplement");
+    const raw = input ? input.value.trim() : "";
+    if (!requireValue && !raw && !(number && number.value.trim())) {
+      setCartDeliveryError("");
       return null;
     }
     const helpers = window.SANTINO_ORDER_HELPERS;
     const result = helpers && typeof helpers.validateDelivery === "function"
-      ? helpers.validateDelivery(type ? type.value : "", raw)
-      : { valid: false, error: "Não foi possível validar o local de entrega. Atualize a página e tente novamente." };
-    if (error) {
-      error.textContent = result.valid ? "" : result.error;
-      error.hidden = Boolean(result.valid);
+      ? helpers.validateDelivery(currentCartAddress, number ? number.value : "", complement ? complement.value : "")
+      : { valid: false, error: "Não foi possível validar o endereço. Atualize a página e tente novamente." };
+    if (!result.valid) {
+      setCartDeliveryError(result.error);
+      if (!currentCartAddress && input) input.focus();
+      else if (number) number.focus();
+      return false;
     }
-    if (!result.valid && input) input.focus();
-    return result.valid ? result : false;
-  }
-
-  function updateCartDeliveryMode() {
-    const type = globalCartRoot.querySelector("#santinoGlobalCartDeliveryType");
-    const label = globalCartRoot.querySelector("#santinoGlobalCartDeliveryLabel");
-    const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
-    const help = globalCartRoot.querySelector("#santinoGlobalCartDeliveryHelp");
-    if (!type || !label || !input) return;
-    if (type.value === "other") {
-      label.textContent = "CEP de destino";
-      input.placeholder = "00000-000";
-      input.maxLength = 9;
-      input.inputMode = "numeric";
-      input.autocomplete = "postal-code";
-      if (help) help.textContent = "Informe o CEP para a SANTINO consultar o custo e o prazo do envio. Não inclua endereço completo nesta etapa.";
-    } else {
-      label.textContent = "Bairro para entrega em Viçosa";
-      input.placeholder = "Ex.: Centro";
-      input.maxLength = 80;
-      input.inputMode = "text";
-      input.autocomplete = "off";
-      if (help) help.textContent = "Informe o bairro de Viçosa. A SANTINO confirmará a taxa e o prazo antes do pagamento; o endereço completo será solicitado no atendimento, se necessário.";
-    }
-    const error = globalCartRoot.querySelector("#santinoGlobalCartDeliveryError");
-    if (error) { error.hidden = true; error.textContent = ""; }
+    setCartDeliveryError("");
+    return result;
   }
 
   function formatCartCepInput() {
-    const type = globalCartRoot.querySelector("#santinoGlobalCartDeliveryType");
-    const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
-    if (!type || !input || type.value !== "other") return;
-    const digits = input.value.split("").filter(function (character) { return character >= "0" && character <= "9"; }).join("").slice(0, 8);
+    const input = globalCartRoot.querySelector("#santinoGlobalCartPostalCode");
+    if (!input) return;
+    const digits = input.value.split("").filter(function (character) {
+      return character >= "0" && character <= "9";
+    }).join("").slice(0, 8);
     input.value = digits.length > 5 ? digits.slice(0, 5) + "-" + digits.slice(5) : digits;
+    cartCepLookupRequest += 1;
+    clearCartAddress();
+    setCartDeliveryError("");
   }
 
   function fallbackCopyGlobalCartOrder(message) {
@@ -205,7 +256,7 @@
     const items = readCartItems();
     if (!items.length) { showGlobalCartToast("Adicione ao menos um produto ao carrinho."); return; }
     const delivery = currentCartDelivery(false);
-    if (delivery === false) { showGlobalCartToast("Confira o bairro ou CEP informado."); return; }
+    if (delivery === false) { showGlobalCartToast("Consulte o CEP e confira o número do endereço."); return; }
     const message = buildGlobalCartMessage(items, delivery);
     if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
       navigator.clipboard.writeText(message).then(function () {
@@ -340,7 +391,7 @@
     const items = readCartItems();
     if (!items.length) { showGlobalCartToast("Adicione ao menos um produto ao carrinho."); return; }
     const delivery = currentCartDelivery(true);
-    if (!delivery || delivery === false) { showGlobalCartToast("Informe o bairro ou CEP para solicitar a cotação da entrega."); return; }
+    if (!delivery || delivery === false) { showGlobalCartToast("Consulte o CEP e informe o número do endereço para solicitar a cotação."); return; }
     const message = buildGlobalCartMessage(items, delivery);
     window.open("https://wa.me/5531996312579?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
   }
@@ -357,9 +408,8 @@
     });
     globalCartRoot.querySelector("#santinoGlobalCartCheckout").addEventListener("click", checkoutGlobalCart);
     globalCartRoot.querySelector("#santinoGlobalCartCopy").addEventListener("click", copyGlobalCartOrder);
-    globalCartRoot.querySelector("#santinoGlobalCartDeliveryType").addEventListener("change", updateCartDeliveryMode);
-    globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue").addEventListener("input", formatCartCepInput);
-    updateCartDeliveryMode();
+    globalCartRoot.querySelector("#santinoGlobalCartLookupCep").addEventListener("click", lookupCartPostalCode);
+    globalCartRoot.querySelector("#santinoGlobalCartPostalCode").addEventListener("input", formatCartCepInput);
     document.addEventListener("click", function (event) {
       const trigger = event.target.closest("a.cart-link, button.cart-link, .cart-button, [data-santino-open-cart]");
       if (!trigger) return;
