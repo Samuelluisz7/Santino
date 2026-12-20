@@ -363,7 +363,7 @@
       const imageSource = resolveGlobalCartImage(item);
       const image = imageSource
         ? '<div class="santino-global-cart-image"><img src="' + globalCartEscape(imageSource) + '" alt="' + globalCartEscape(item.name || "Perfume") + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true"></div>'
-        : '<div class="santino-global-cart-image santino-global-cart-image-missing" aria-hidden="true"><span>SANTINO</span></div>';
+        : '<div class="santino-global-cart-image santino-global-cart-image-missing" aria-hidden="true"></div>';
       return '<article class="santino-global-cart-item">' + image +
         '<div class="santino-global-cart-product"><strong>' + globalCartEscape(item.name) + '</strong>' +
         '<small>' + globalCartEscape(item.brand) + ' · ' + globalCartEscape(item.category || "Produto") + ' · ' + globalCartEscape(item.ml) + ' ml</small>' +
