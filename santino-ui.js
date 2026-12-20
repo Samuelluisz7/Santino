@@ -149,7 +149,7 @@
       ? helpers.validateDelivery(type ? type.value : "", raw)
       : { valid: false, error: "Não foi possível validar o local de entrega. Atualize a página e tente novamente." };
     if (result.valid && result.type === "other" && cartCepLookup &&
-        cartCepLookup.cep === result.value.replace(/\\D/g, "")) {
+        cartCepLookup.cep === result.value.replace(/\D/g, "")) {
       result.city = cartCepLookup.city;
       result.state = cartCepLookup.state;
       result.neighborhood = cartCepLookup.neighborhood;
@@ -207,7 +207,7 @@
     const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
     const status = globalCartRoot.querySelector("#santinoGlobalCartCepStatus");
     if (!type || type.value !== "other" || !input || !status) return;
-    const cep = input.value.replace(/\\D/g, "");
+    const cep = input.value.replace(/\D/g, "");
     cartCepLookup = null;
     if (cep.length !== 8) { status.hidden = true; status.textContent = ""; return; }
     status.hidden = false;
@@ -221,13 +221,13 @@
       const helpers = window.SANTINO_ORDER_HELPERS;
       const normalized = helpers && helpers.normalizeCepLookup ? helpers.normalizeCepLookup(data, cep) : null;
       if (!normalized) throw new Error("Resposta de CEP inválida");
-      if (input.value.replace(/\\D/g, "") !== cep || type.value !== "other") return;
+      if (input.value.replace(/\D/g, "") !== cep || type.value !== "other") return;
       cartCepLookup = Object.assign({ cep: cep }, normalized);
       status.textContent = "Localidade identificada: " + normalized.city + " / " + normalized.state +
         (normalized.neighborhood ? " — " + normalized.neighborhood : "") +
         ". Frete e prazo ainda precisam ser cotados.";
     } catch (error) {
-      if (input.value.replace(/\\D/g, "") !== cep) return;
+      if (input.value.replace(/\D/g, "") !== cep) return;
       status.textContent = "Não foi possível localizar o CEP automaticamente. O pedido ainda poderá ser enviado para conferência manual.";
     }
   }
