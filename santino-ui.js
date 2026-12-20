@@ -85,15 +85,29 @@
           <div class="santino-global-cart-goal-meta"><span id="santinoGlobalCartGoalValue"></span><span>Meta: R$ 80,00</span></div>
         </div>
         <div class="santino-global-cart-items" id="santinoGlobalCartItems"></div>
+        <div class="santino-global-cart-demand" id="santinoGlobalCartDemand" hidden></div>
         <footer class="santino-global-cart-footer">
           <div class="santino-global-cart-summary">
-            <div><span>Subtotal</span><strong id="santinoGlobalCartSubtotal"></strong></div>
+            <div><span>Subtotal dos produtos conhecidos</span><strong id="santinoGlobalCartSubtotal"></strong></div>
             <div id="santinoGlobalCartDiscountRow" hidden><span>Desconto nos decants</span><strong id="santinoGlobalCartDiscount"></strong></div>
-            <div class="santino-global-cart-total"><span>Total</span><strong id="santinoGlobalCartTotal"></strong></div>
+            <div class="santino-global-cart-total"><span>Total dos produtos, sem frete</span><strong id="santinoGlobalCartTotal"></strong></div>
             <p id="santinoGlobalCartPending" hidden></p>
           </div>
-          <button class="santino-global-cart-checkout" type="button" id="santinoGlobalCartCheckout">Confirmar pedido pelo WhatsApp</button>
-          <p class="santino-global-cart-note">O pedido será conferido pela SANTINO. Frete e produtos com preço sob consulta são confirmados antes do pagamento.</p>
+          <p class="santino-global-cart-shipping-note">Este total não inclui frete. Para entrega em Viçosa, informe o bairro; para outras cidades, informe o CEP. A SANTINO confirmará custo e prazo antes do pagamento. Frete desconhecido não é gratuito.</p>
+          <div class="santino-global-cart-delivery">
+            <label for="santinoGlobalCartDeliveryType">Local da entrega</label>
+            <select id="santinoGlobalCartDeliveryType" aria-describedby="santinoGlobalCartDeliveryHelp">
+              <option value="vicosa">Viçosa — entrega local</option>
+              <option value="other">Outra cidade — envio</option>
+            </select>
+            <label for="santinoGlobalCartDeliveryValue" id="santinoGlobalCartDeliveryLabel">Bairro para entrega em Viçosa</label>
+            <input id="santinoGlobalCartDeliveryValue" type="text" maxlength="80" placeholder="Ex.: Centro" autocomplete="off" required aria-describedby="santinoGlobalCartDeliveryHelp">
+            <small id="santinoGlobalCartDeliveryHelp">Informe apenas o bairro ou CEP nesta etapa. O endereço completo será solicitado no atendimento, se necessário.</small>
+            <p id="santinoGlobalCartDeliveryError" role="alert" hidden></p>
+          </div>
+          <button class="santino-global-cart-checkout" type="button" id="santinoGlobalCartCheckout">Enviar pedido para conferência</button>
+          <button class="santino-global-cart-copy" type="button" id="santinoGlobalCartCopy">Copiar pedido</button>
+          <p class="santino-global-cart-note">O atendimento público cadastrado é pelo WhatsApp. O pedido só será confirmado depois da revisão dos produtos, preços, disponibilidade, entrega e pagamento.</p>
         </footer>
       </section>`;
     document.body.appendChild(globalCartRoot);
@@ -101,6 +115,107 @@
 
   function globalCartMoney(value) {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
+  }
+
+  function summarizeDecantDemand(items) {
+    const helpers = window.SANTINO_ORDER_HELPERS;
+    return helpers && typeof helpers.summarizeDecantDemand === "function"
+      ? helpers.summarizeDecantDemand(items)
+      : [];
+  }
+
+  function buildGlobalCartMessage(items, delivery) {
+    const helpers = window.SANTINO_ORDER_HELPERS;
+    if (!helpers || typeof helpers.buildOrderMessage !== "function") {
+      throw new Error("Não foi possível preparar a mensagem do pedido.");
+    }
+    return helpers.buildOrderMessage(items, delivery, globalCartMoney);
+  }
+
+  function currentCartDelivery(requireValue) {
+    const type = globalCartRoot.querySelector("#santinoGlobalCartDeliveryType");
+    const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
+    const error = globalCartRoot.querySelector("#santinoGlobalCartDeliveryError");
+    const raw = input ? input.value : "";
+    if (!requireValue && !String(raw).trim()) {
+      if (error) { error.hidden = true; error.textContent = ""; }
+      return null;
+    }
+    const helpers = window.SANTINO_ORDER_HELPERS;
+    const result = helpers && typeof helpers.validateDelivery === "function"
+      ? helpers.validateDelivery(type ? type.value : "", raw)
+      : { valid: false, error: "Não foi possível validar o local de entrega. Atualize a página e tente novamente." };
+    if (error) {
+      error.textContent = result.valid ? "" : result.error;
+      error.hidden = Boolean(result.valid);
+    }
+    if (!result.valid && input) input.focus();
+    return result.valid ? result : false;
+  }
+
+  function updateCartDeliveryMode() {
+    const type = globalCartRoot.querySelector("#santinoGlobalCartDeliveryType");
+    const label = globalCartRoot.querySelector("#santinoGlobalCartDeliveryLabel");
+    const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
+    const help = globalCartRoot.querySelector("#santinoGlobalCartDeliveryHelp");
+    if (!type || !label || !input) return;
+    if (type.value === "other") {
+      label.textContent = "CEP de destino";
+      input.placeholder = "00000-000";
+      input.maxLength = 9;
+      input.inputMode = "numeric";
+      input.autocomplete = "postal-code";
+      if (help) help.textContent = "Informe o CEP para a SANTINO consultar o custo e o prazo do envio. Não inclua endereço completo nesta etapa.";
+    } else {
+      label.textContent = "Bairro para entrega em Viçosa";
+      input.placeholder = "Ex.: Centro";
+      input.maxLength = 80;
+      input.inputMode = "text";
+      input.autocomplete = "off";
+      if (help) help.textContent = "Informe o bairro de Viçosa. A SANTINO confirmará a taxa e o prazo antes do pagamento; o endereço completo será solicitado no atendimento, se necessário.";
+    }
+    const error = globalCartRoot.querySelector("#santinoGlobalCartDeliveryError");
+    if (error) { error.hidden = true; error.textContent = ""; }
+  }
+
+  function formatCartCepInput() {
+    const type = globalCartRoot.querySelector("#santinoGlobalCartDeliveryType");
+    const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
+    if (!type || !input || type.value !== "other") return;
+    const digits = input.value.split("").filter(function (character) { return character >= "0" && character <= "9"; }).join("").slice(0, 8);
+    input.value = digits.length > 5 ? digits.slice(0, 5) + "-" + digits.slice(5) : digits;
+  }
+
+  function fallbackCopyGlobalCartOrder(message) {
+    const textarea = document.createElement("textarea");
+    textarea.value = message;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch (error) { copied = false; }
+    textarea.remove();
+    if (copied) showGlobalCartToast("Pedido copiado. Você pode colá-lo em uma mensagem.");
+    else showGlobalCartToast("Não foi possível copiar automaticamente. Selecione e copie o pedido manualmente.");
+  }
+
+  function copyGlobalCartOrder() {
+    const items = readCartItems();
+    if (!items.length) { showGlobalCartToast("Adicione ao menos um produto ao carrinho."); return; }
+    const delivery = currentCartDelivery(false);
+    if (delivery === false) { showGlobalCartToast("Confira o bairro ou CEP informado."); return; }
+    const message = buildGlobalCartMessage(items, delivery);
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(message).then(function () {
+        showGlobalCartToast("Pedido copiado. Você pode colá-lo em uma mensagem.");
+      }).catch(function () {
+        fallbackCopyGlobalCartOrder(message);
+      });
+      return;
+    }
+    fallbackCopyGlobalCartOrder(message);
   }
 
   function saveGlobalCart(items) {
@@ -159,6 +274,16 @@
     const pending = globalCartRoot.querySelector("#santinoGlobalCartPending");
     pending.hidden = pendingItems === 0;
     pending.textContent = pendingItems ? pendingItems + " item(ns) aguardam confirmação de preço." : "";
+    const demandPanel = globalCartRoot.querySelector("#santinoGlobalCartDemand");
+    const demand = summarizeDecantDemand(items);
+    demandPanel.hidden = demand.length === 0;
+    demandPanel.innerHTML = demand.length
+      ? '<strong class="santino-global-cart-demand-title">Volume solicitado por fragrância</strong><ul>' +
+        demand.map(function (group) {
+          return '<li><span><strong>' + globalCartEscape(group.name) + '</strong><small>' +
+            globalCartEscape(group.brand) + ' · ' + group.totalMl + ' ml solicitados · ' + group.units + ' unidade(s)</small></span></li>';
+        }).join("") + '</ul><p>O volume acima representa a solicitação do cliente, não estoque físico disponível. A SANTINO confirma a compra com o fornecedor antes de aceitar o prazo.</p>'
+      : "";
     const list = globalCartRoot.querySelector("#santinoGlobalCartItems");
     if (!items.length) {
       list.innerHTML = '<div class="santino-global-cart-empty"><span aria-hidden="true">✦</span><strong>Seu carrinho está vazio.</strong><p>Escolha uma fragrância para começar sua compra.</p><div class="santino-global-cart-empty-actions"><a href="frascos.html">Ver frascos inteiros</a><a href="decants.html">Explorar decants</a></div></div>';
@@ -214,24 +339,9 @@
   function checkoutGlobalCart() {
     const items = readCartItems();
     if (!items.length) { showGlobalCartToast("Adicione ao menos um produto ao carrinho."); return; }
-    const decantSubtotal = items.reduce(function (sum, item) {
-      return sum + (item.category === "Decant" && typeof item.price === "number" && Number.isFinite(item.price) ? item.price * (Number(item.qty) || 0) : 0);
-    }, 0);
-    const discount = decantSubtotal >= 80 ? decantSubtotal * 0.10 : 0;
-    const knownSubtotal = items.reduce(function (sum, item) {
-      return sum + (typeof item.price === "number" && Number.isFinite(item.price) ? item.price * (Number(item.qty) || 0) : 0);
-    }, 0);
-    const lines = items.map(function (item) {
-      return "• " + item.name + " — " + item.ml + " ml ×" + item.qty + " — " +
-        (typeof item.price === "number" && Number.isFinite(item.price) ? globalCartMoney(item.price * item.qty) : "preço a confirmar");
-    });
-    const summary = [
-      "Subtotal conhecido: " + globalCartMoney(knownSubtotal),
-      "Desconto nos decants: " + (discount > 0 ? "−" + globalCartMoney(discount) : "não aplicado"),
-      "Total parcial: " + globalCartMoney(knownSubtotal - discount),
-      "Frete: a confirmar"
-    ];
-    const message = ["Gostaria de confirmar este pedido:", "", lines.join("\n"), "", summary.join("\n"), "", "Pode confirmar a disponibilidade e a entrega?"].join("\n");
+    const delivery = currentCartDelivery(true);
+    if (!delivery || delivery === false) { showGlobalCartToast("Informe o bairro ou CEP para solicitar a cotação da entrega."); return; }
+    const message = buildGlobalCartMessage(items, delivery);
     window.open("https://wa.me/5531996312579?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
   }
 
@@ -246,6 +356,10 @@
       if (remove) updateGlobalCartItem(remove.dataset.globalCartRemove, "remove");
     });
     globalCartRoot.querySelector("#santinoGlobalCartCheckout").addEventListener("click", checkoutGlobalCart);
+    globalCartRoot.querySelector("#santinoGlobalCartCopy").addEventListener("click", copyGlobalCartOrder);
+    globalCartRoot.querySelector("#santinoGlobalCartDeliveryType").addEventListener("change", updateCartDeliveryMode);
+    globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue").addEventListener("input", formatCartCepInput);
+    updateCartDeliveryMode();
     document.addEventListener("click", function (event) {
       const trigger = event.target.closest("a.cart-link, button.cart-link, .cart-button, [data-santino-open-cart]");
       if (!trigger) return;

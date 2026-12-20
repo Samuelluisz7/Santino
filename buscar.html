@@ -103,7 +103,7 @@ footer{border-top:1px solid var(--line);padding:24px 15px;text-align:center;colo
 .brand::before{content:"S";position:absolute;left:0;top:50%;transform:translateY(-50%);width:30px;height:30px;border:1px solid var(--beige);border-radius:50%;display:grid;place-items:center;color:var(--beige);font:700 16px/1 Georgia,"Times New Roman",serif;letter-spacing:0}
 @media(max-width:720px){.brand{padding-left:36px;min-height:28px}.brand::before{width:26px;height:26px;font-size:14px}}
 </style>
-  <link rel="stylesheet" href="santino-ui.css?v=20261127-10">
+  <link rel="stylesheet" href="santino-ui.css?v=20261219-2">
 
   <link rel="stylesheet" href="santino-identity.css?v=20261128-4">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -150,6 +150,35 @@ body:not(.home-page) .results .result-image img{
 body:not(.home-page) .results .result-image-fallback{background:transparent!important}
 </style>
 
+<style id="search-assist-styles">
+.search-assist{
+ display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+ margin:2px 0 24px;padding:13px 15px;
+ border:1px solid #514532;border-left:2px solid #c9b18b;
+ border-radius:4px;background:linear-gradient(110deg,#1d1a15 0%,#151411 100%);
+ color:#eee5d7;font-size:13px;line-height:1.5;
+}
+.search-assist[hidden]{display:none!important}
+.search-assist-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #65543a;border-radius:50%;color:#d4bb8e;font-size:15px}
+.search-assist-copy{display:grid;gap:2px;flex:1 1 180px;min-width:0}
+.search-assist-kicker{color:#b9a27b;font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.search-assist-copy strong{color:#f4ead9;font:500 19px/1.2 Georgia,"Times New Roman",serif}
+.search-assist-copy small{color:#aaa092;font-size:11px}
+.search-assist-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:38px;padding:8px 12px;border:1px solid #8c7652;border-radius:3px;background:#c9b18b;color:#171512;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background .18s,border-color .18s}
+.search-assist-action:hover{background:#dfcba9;border-color:#dfcba9}
+.search-assist.is-applied{border-left-color:#9caa83}
+.search-assist.is-applied .search-assist-icon{color:#b7c49e;border-color:#657052}
+.search-alternatives{grid-column:1/-1}
+.search-alternatives nav{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.search-alternatives nav a{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border:1px solid #716044;color:#e9ddca;text-decoration:none;font-size:12px}
+.search-alternatives nav a:hover{border-color:#c9b18b;background:#211d16}
+@media(max-width:520px){
+ .search-assist{gap:9px;padding:12px}
+ .search-assist-icon{flex-basis:27px;width:27px;height:27px}
+ .search-assist-copy strong{font-size:18px}
+ .search-assist-action{width:100%;margin-left:36px}
+}
+</style>
 </head>
 <body>
 <header class="santino-site-header">
@@ -189,6 +218,7 @@ body:not(.home-page) .results .result-image-fallback{background:transparent!impo
     <label for="siteSearchInput">Pesquisar fragrância</label>
     <div class="page-search-row"><input id="siteSearchInput" type="search" name="q" maxlength="100" placeholder="Ex.: Asad Bourbon, Sauvage, Azzaro..." autocomplete="off" required><button class="btn" type="submit">Pesquisar</button></div>
   </form>
+  <p class="search-assist" id="searchSuggestion" aria-live="polite" hidden></p>
   <section aria-labelledby="resultsTitle">
     <div class="results-head">
       <h2 id="resultsTitle">Resultados da busca</h2>
@@ -200,6 +230,7 @@ body:not(.home-page) .results .result-image-fallback{background:transparent!impo
 <footer>
   <div>SANTINO · DECANTS &amp; FRAGRÂNCIAS</div>
 </footer>
+<script src="search-assist.js?v=20261219-1"></script>
 <script src="catalog-data.js?v=20261219-2"></script>
 <script>
 (function(){
@@ -323,12 +354,73 @@ body:not(.home-page) .results .result-image-fallback{background:transparent!impo
 
   const params = new URLSearchParams(window.location.search);
   const query = String(params.get("q") || "").replace(/\s+/g," ").trim().slice(0,100);
+  const selectedSuggestion = String(params.get("suggest") || "").replace(/\s+/g," ").trim().slice(0,100);
+  const effectiveQuery = selectedSuggestion || query;
+  const suggestionNode = document.getElementById("searchSuggestion");
+  const searchAssist = window.SANTINO_SEARCH;
   const input = document.getElementById("siteSearchInput");
   const results = document.getElementById("searchResults");
   const count = document.getElementById("resultCount");
   const title = document.getElementById("resultsTitle");
   if (input) input.value = query;
+  function showSuggestion(suggestion) {
+    if (!suggestionNode || !suggestion) return;
+    suggestionNode.replaceChildren();
+    suggestionNode.classList.toggle("is-applied", Boolean(selectedSuggestion));
 
+    const icon = document.createElement("span");
+    icon.className = "search-assist-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = selectedSuggestion ? "✓" : "✳";
+
+    const copy = document.createElement("span");
+    copy.className = "search-assist-copy";
+    const kicker = document.createElement("span");
+    kicker.className = "search-assist-kicker";
+    kicker.textContent = selectedSuggestion ? "Correção aplicada" : "Sugestão de busca";
+    const term = document.createElement("strong");
+    term.textContent = selectedSuggestion || suggestion.name;
+    const detail = document.createElement("small");
+    detail.textContent = selectedSuggestion
+      ? "Resultados exibidos para a grafia corrigida."
+      : "Você quis dizer? Confira a grafia sugerida para sua pesquisa.";
+    copy.append(kicker, term, detail);
+    suggestionNode.append(icon, copy);
+
+    if (!selectedSuggestion) {
+      const link = document.createElement("a");
+      link.className = "search-assist-action";
+      link.href = "buscar.html?q=" + encodeURIComponent(query) + "&suggest=" + encodeURIComponent(suggestion.name);
+      link.append(document.createTextNode("Buscar por " + suggestion.name));
+      const arrow = document.createElement("span");
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+      link.append(arrow);
+      suggestionNode.append(link);
+    }
+    suggestionNode.hidden = false;
+  }
+  function showAlternatives(rows) {
+    const box = document.createElement("div");
+    box.className = "empty-state search-alternatives";
+    const message = document.createElement("p");
+    message.textContent = "Nenhuma fragrância encontrada. Tente outra grafia, pesquise por uma marca ou navegue diretamente por categoria.";
+    box.append(message);
+    const nav = document.createElement("nav");
+    nav.setAttribute("aria-label", "Alternativas de busca");
+    [["Frascos inteiros", "frascos.html"], ["Decants", "decants.html"], ["Kits", "kits.html"]].forEach(function (entry) {
+      const link = document.createElement("a"); link.href = entry[1]; link.textContent = entry[0]; nav.append(link);
+    });
+    if (searchAssist && typeof searchAssist.popularBrands === "function") {
+      searchAssist.popularBrands(rows, 4).forEach(function (brand) {
+        const link = document.createElement("a");
+        link.href = "buscar.html?q=" + encodeURIComponent(brand);
+        link.textContent = brand;
+        nav.append(link);
+      });
+    }
+    box.append(nav); results.replaceChildren(box);
+  }
   if (!query) {
     title.textContent = "Catálogo disponível";
     count.textContent = products.length + " fragrâncias";
@@ -336,17 +428,28 @@ body:not(.home-page) .results .result-image-fallback{background:transparent!impo
     return;
   }
 
-  const tokens = normalize(query).split(/\s+/).filter(Boolean);
+  const suggestion = !selectedSuggestion && searchAssist && typeof searchAssist.findSuggestion === "function"
+    ? searchAssist.findSuggestion(products, query)
+    : null;
+  if (selectedSuggestion) showSuggestion({ name: selectedSuggestion });
+  else if (suggestion) showSuggestion(suggestion);
+  const tokens = normalize(effectiveQuery).split(/\s+/).filter(Boolean);
   const matches = products.filter(function(product){
     const searchable = normalize(product.name + " " + product.brand + " " + product.category + " " + product.terms);
     return tokens.every(function(token){return searchable.includes(token);});
   });
 
-  title.textContent = 'Resultados para “' + query + '”';
+  title.textContent = 'Resultados para “' + effectiveQuery + '”';
   count.textContent = matches.length + (matches.length === 1 ? " resultado" : " resultados");
 
   if (!matches.length) {
-    results.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><strong>Nenhuma fragrância encontrada.</strong><br>Confira a escrita ou tente pesquisar apenas parte do nome ou a marca.</div>';
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    const strong = document.createElement("strong");
+    strong.textContent = "Nenhuma fragrância encontrada.";
+    empty.append(strong);
+    results.replaceChildren(empty);
+    showAlternatives(products);
     return;
   }
 
@@ -375,8 +478,9 @@ body:not(.home-page) .results .result-image-fallback{background:transparent!impo
   });
 })();
 </script>
-<script src="search-catalog-live.js?v=20261219-1"></script>
+<script src="search-catalog-live.js?v=20261219-2"></script>
 <script src="search.js?v=20261117-1" defer></script>
-  <script src="santino-ui.js?v=20261128-3" defer></script>
+  <script src="cart-order.js?v=20261219-1" defer></script>
+<script src="santino-ui.js?v=20261219-2" defer></script>
 </body>
 </html>
