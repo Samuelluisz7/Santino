@@ -292,6 +292,23 @@
 
   window.SantinoCartToast = showGlobalCartToast;
 
+  function resolveGlobalCartImage(item) {
+    const isValidImagePath = function (value) {
+      return typeof value === "string" && /^(https:\/\/|\/(?!\/)|\.\.?\/|[a-z0-9_-]+\/)/i.test(value.trim());
+    };
+    if (isValidImagePath(item && item.image)) return item.image.trim();
+    const productId = String(item && item.id || "");
+    if (!productId) return "";
+    const catalogImages = document.querySelectorAll("img.product-photo[data-product-id]");
+    for (const image of catalogImages) {
+      if (image.dataset.productId === productId) {
+        const source = image.getAttribute("src") || image.currentSrc;
+        if (isValidImagePath(source)) return source.trim();
+      }
+    }
+    return "";
+  }
+
   function renderGlobalCart() {
     if (!globalCartRoot) return;
     const items = readCartItems();
@@ -343,12 +360,10 @@
       const key = globalCartEscape(item.key);
       const qty = Math.max(1, Number(item.qty) || 1);
       const itemPrice = typeof item.price === "number" && Number.isFinite(item.price) ? globalCartMoney(item.price * qty) : "A confirmar";
-      const imageSource = typeof item.image === "string" && /^(https:\/\/|\/(?!\/)|\.\.?\/|[a-z0-9_-]+\/)/i.test(item.image.trim())
-        ? item.image.trim()
-        : "";
+      const imageSource = resolveGlobalCartImage(item);
       const image = imageSource
-        ? '<div class="santino-global-cart-image"><img src="' + globalCartEscape(imageSource) + '" alt="' + globalCartEscape(item.name || "Perfume") + '" loading="lazy" onerror="this.parentElement.hidden=true"></div>'
-        : '';
+        ? '<div class="santino-global-cart-image"><img src="' + globalCartEscape(imageSource) + '" alt="' + globalCartEscape(item.name || "Perfume") + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true"></div>'
+        : '<div class="santino-global-cart-image santino-global-cart-image-missing" aria-hidden="true"><span>SANTINO</span></div>';
       return '<article class="santino-global-cart-item">' + image +
         '<div class="santino-global-cart-product"><strong>' + globalCartEscape(item.name) + '</strong>' +
         '<small>' + globalCartEscape(item.brand) + ' · ' + globalCartEscape(item.category || "Produto") + ' · ' + globalCartEscape(item.ml) + ' ml</small>' +
