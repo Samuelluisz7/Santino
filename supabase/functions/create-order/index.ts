@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
 
 const allowedOrigins = new Set([
-  "https://emsantino-1jm.pages.dev",
+  "https://santino-1jm.pages.dev",
   "https://samuelluisz7.github.io",
 ]);
 
