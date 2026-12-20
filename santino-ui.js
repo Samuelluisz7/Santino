@@ -85,15 +85,18 @@
           <div class="santino-global-cart-goal-meta"><span id="santinoGlobalCartGoalValue"></span><span>Meta: R$ 80,00</span></div>
         </div>
         <div class="santino-global-cart-items" id="santinoGlobalCartItems"></div>
-        <div class="santino-global-cart-demand" id="santinoGlobalCartDemand" hidden></div>
+        <details class="santino-global-cart-demand-details" id="santinoGlobalCartDemandDetails" hidden>
+          <summary>Ver resumo de volumes</summary>
+          <div class="santino-global-cart-demand" id="santinoGlobalCartDemand" hidden></div>
+        </details>
         <footer class="santino-global-cart-footer">
           <div class="santino-global-cart-summary">
-            <div><span>Subtotal dos produtos conhecidos</span><strong id="santinoGlobalCartSubtotal"></strong></div>
+            <div><span>Subtotal</span><strong id="santinoGlobalCartSubtotal"></strong></div>
             <div id="santinoGlobalCartDiscountRow" hidden><span>Desconto nos decants</span><strong id="santinoGlobalCartDiscount"></strong></div>
-            <div class="santino-global-cart-total"><span>Total dos produtos, sem frete</span><strong id="santinoGlobalCartTotal"></strong></div>
+            <div class="santino-global-cart-total"><span>Total sem frete</span><strong id="santinoGlobalCartTotal"></strong></div>
             <p id="santinoGlobalCartPending" hidden></p>
           </div>
-          <p class="santino-global-cart-shipping-note">Este total não inclui frete. Para entrega em Viçosa, informe o bairro; para outras cidades, informe o CEP. A SANTINO confirmará custo e prazo antes do pagamento. Frete desconhecido não é gratuito.</p>
+          <p class="santino-global-cart-shipping-note">Frete não incluído. Valor e prazo confirmados antes do pagamento.</p>
           <div class="santino-global-cart-delivery">
             <label for="santinoGlobalCartDeliveryType">Local da entrega</label>
             <select id="santinoGlobalCartDeliveryType" aria-describedby="santinoGlobalCartDeliveryHelp">
@@ -102,13 +105,13 @@
             </select>
             <label for="santinoGlobalCartDeliveryValue" id="santinoGlobalCartDeliveryLabel">Bairro para entrega em Viçosa</label>
             <input id="santinoGlobalCartDeliveryValue" type="text" maxlength="80" placeholder="Ex.: Centro" autocomplete="off" required aria-describedby="santinoGlobalCartDeliveryHelp">
-            <small id="santinoGlobalCartDeliveryHelp">Informe apenas o bairro ou CEP nesta etapa. O endereço completo será solicitado no atendimento, se necessário.</small>
+            <small id="santinoGlobalCartDeliveryHelp">Informe o bairro ou CEP.</small>
             <p id="santinoGlobalCartDeliveryError" role="alert" hidden></p>
             <p id="santinoGlobalCartCepStatus" class="santino-global-cart-cep-status" role="status" aria-live="polite" hidden></p>
           </div>
           <button class="santino-global-cart-checkout" type="button" id="santinoGlobalCartCheckout">Enviar pedido para conferência</button>
           <button class="santino-global-cart-copy" type="button" id="santinoGlobalCartCopy">Copiar pedido</button>
-          <p class="santino-global-cart-note">O atendimento público cadastrado é pelo WhatsApp. O pedido só será confirmado depois da revisão dos produtos, preços, disponibilidade, entrega e pagamento.</p>
+          <p class="santino-global-cart-note">Pedido sujeito à conferência de preço, disponibilidade e entrega.</p>
         </footer>
       </section>`;
     document.body.appendChild(globalCartRoot);
@@ -176,14 +179,14 @@
       input.maxLength = 9;
       input.inputMode = "numeric";
       input.autocomplete = "postal-code";
-      if (help) help.textContent = "Informe o CEP para a SANTINO consultar o custo e o prazo do envio. Não inclua endereço completo nesta etapa.";
+      if (help) help.textContent = "Informe o CEP de destino.";
     } else {
       label.textContent = "Bairro para entrega em Viçosa";
       input.placeholder = "Ex.: Centro";
       input.maxLength = 80;
       input.inputMode = "text";
       input.autocomplete = "off";
-      if (help) help.textContent = "Informe o bairro de Viçosa. A SANTINO confirmará a taxa e o prazo antes do pagamento; o endereço completo será solicitado no atendimento, se necessário.";
+      if (help) help.textContent = "Informe o bairro para entrega.";
     }
     cartCepLookupSequence += 1;
     cartCepLookup = null;
@@ -342,14 +345,22 @@
     pending.hidden = pendingItems === 0;
     pending.textContent = pendingItems ? pendingItems + " item(ns) aguardam confirmação de preço." : "";
     const demandPanel = globalCartRoot.querySelector("#santinoGlobalCartDemand");
+    const demandDetails = globalCartRoot.querySelector("#santinoGlobalCartDemandDetails");
+    const demandDetailsSummary = demandDetails ? demandDetails.querySelector("summary") : null;
     const demand = summarizeDecantDemand(items);
     demandPanel.hidden = demand.length === 0;
+    if (demandDetails) demandDetails.hidden = demand.length === 0;
+    if (demandDetailsSummary) {
+      demandDetailsSummary.textContent = demand.length
+        ? "Ver resumo de volumes (" + demand.length + " fragrâncias)"
+        : "Resumo de volumes";
+    }
     demandPanel.innerHTML = demand.length
-      ? '<strong class="santino-global-cart-demand-title">Volume solicitado por fragrância</strong><ul>' +
+      ? '<ul>' +
         demand.map(function (group) {
           return '<li><span><strong>' + globalCartEscape(group.name) + '</strong><small>' +
-            globalCartEscape(group.brand) + ' · ' + group.totalMl + ' ml solicitados · ' + group.units + ' unidade(s)</small></span></li>';
-        }).join("") + '</ul><p>O volume acima representa a solicitação do cliente, não estoque físico disponível. A SANTINO confirma a compra com o fornecedor antes de aceitar o prazo.</p>'
+            globalCartEscape(group.brand) + ' · ' + group.totalMl + ' ml · ' + group.units + ' un.</small></span></li>';
+        }).join("") + '</ul><p>Volumes solicitados; disponibilidade confirmada no atendimento.</p>'
       : "";
     const list = globalCartRoot.querySelector("#santinoGlobalCartItems");
     if (!items.length) {
