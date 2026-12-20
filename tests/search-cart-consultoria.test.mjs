@@ -122,7 +122,7 @@ test("search page preserves the typed text while applying an explicitly selected
 test("shared cart labels the displayed amount as products only, exposes copy, and delegates order calculations", () => {
   const order = createOrderHelpers();
   assert.match(sharedCart, /Total dos produtos, sem frete/);
-  assert.match(sharedCart, /Frete desconhecido não é gratuito/);
+  assert.match(sharedCart, /O frete só entra no total depois que a taxa e o prazo forem confirmados/);
   assert.match(sharedCart, /Enviar pedido para conferência/);
   assert.match(sharedCart, /Copiar pedido/);
   assert.match(sharedCart, /function summarizeDecantDemand\(items\)/);
