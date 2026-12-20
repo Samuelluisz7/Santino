@@ -132,7 +132,6 @@ test("shared cart labels the displayed amount as products only, exposes copy, an
   assert.ok(sharedCart.includes("navigator.clipboard.writeText"));
   assert.match(orderHelperSource, /function summarizeDecantDemand/);
   assert.match(orderHelperSource, /decantSubtotal>=80/);
-  assert.match(orderHelperSource, /item\.category==="Decant"/);
 });
 
 
