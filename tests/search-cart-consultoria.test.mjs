@@ -214,9 +214,9 @@ test("cart requires a neighborhood or CEP before sending and keeps copy availabl
 
 test("CEP lookup ignores stale responses after CEP edits or delivery mode changes", () => {
   assert.match(sharedCart, /let cartCepLookupSequence = 0;/);
-  assert.match(sharedCart, /const sequence = \\+\\+cartCepLookupSequence;/);
+  assert.match(sharedCart, /const sequence = \+\+cartCepLookupSequence;/);
   assert.ok(
-    (sharedCart.match(/cartCepLookupSequence \\+= 1;/g) || []).length >= 2,
+    (sharedCart.match(/cartCepLookupSequence \+= 1;/g) || []).length >= 2,
     "editing the CEP or changing delivery mode must invalidate an active lookup"
   );
   assert.equal(
