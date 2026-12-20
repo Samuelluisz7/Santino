@@ -210,3 +210,18 @@ test("cart requires a neighborhood or CEP before sending and keeps copy availabl
   assert.doesNotMatch(sharedCart, /group\.totalMl > 100/);
   assert.match(orderHelperSource, /Frete e prazo: não cotados/);
 });
+
+
+test("CEP lookup ignores stale responses after CEP edits or delivery mode changes", () => {
+  assert.match(sharedCart, /let cartCepLookupSequence = 0;/);
+  assert.match(sharedCart, /const sequence = \\+\\+cartCepLookupSequence;/);
+  assert.ok(
+    (sharedCart.match(/cartCepLookupSequence \\+= 1;/g) || []).length >= 2,
+    "editing the CEP or changing delivery mode must invalidate an active lookup"
+  );
+  assert.equal(
+    (sharedCart.match(/sequence !== cartCepLookupSequence/g) || []).length,
+    2,
+    "both successful and failed responses must reject stale lookups"
+  );
+});
