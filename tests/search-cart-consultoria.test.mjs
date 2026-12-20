@@ -203,11 +203,13 @@ test("order message includes locality, requested volumes and product-only totals
   assert.match(noLocality, /Localidade: não informada/);
 });
 
-test("cart requires a neighborhood or CEP before sending and keeps copy available", () => {
+test("cart allows checkout without a destination, validates any entered neighborhood or CEP, and keeps copy available", () => {
   assert.match(sharedCart, /id="santinoGlobalCartDeliveryType"/);
   assert.match(sharedCart, /id="santinoGlobalCartDeliveryValue"/);
-  assert.match(sharedCart, /currentCartDelivery\(true\)/);
-  assert.match(sharedCart, /currentCartDelivery\(false\)/);
+  assert.doesNotMatch(sharedCart, /currentCartDelivery\(true\)/);
+  assert.ok((sharedCart.match(/currentCartDelivery\(false\)/g) || []).length >= 2);
+  assert.match(sharedCart, /id="santinoGlobalCartDeliveryValue"[^>]*aria-describedby=/);
+  assert.doesNotMatch(sharedCart.match(/<input id="santinoGlobalCartDeliveryValue"[^>]*>/)?.[0] || "", /\brequired\b/);
   assert.match(sharedCart, /window\.SANTINO_ORDER_HELPERS/);
   assert.doesNotMatch(sharedCart, /GLOBAL_CART_HIGH_VOLUME_ML/);
   assert.doesNotMatch(sharedCart, /group\.totalMl > 100/);
@@ -234,8 +236,9 @@ test("shared cart omits redundant volume summary and keeps a single scroll area"
   assert.match(sharedCartStyles, /display:block!important;[\s\S]*overflow-y:auto!important/);
   assert.match(sharedCartStyles, /\.santino-global-cart-items\{[\s\S]*overflow:visible!important/);
   assert.match(sharedCartStyles, /\.santino-global-cart-footer\{[\s\S]*overflow:visible!important/);
-  assert.match(sharedCart, /Informe o CEP de destino\./);
-  assert.match(sharedCart, /Informe o bairro para entrega\./);
+  assert.match(sharedCart, /Bairro para entrega em Viçosa \(opcional\)/);
+  assert.match(sharedCart, /Opcional nesta etapa/);
+  assert.match(sharedCart, /CEP de destino \(opcional\)/);
   assert.doesNotMatch(sharedCart, /Frete desconhecido não é gratuito/);
   assert.match(orderHelperSource, /summarizeDecantDemand/);
   assert.match(sharedCart, /globalCartPreviousFocus\.focus\(\)/);
