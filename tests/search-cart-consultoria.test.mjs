@@ -121,8 +121,10 @@ test("search page preserves the typed text while applying an explicitly selected
 
 test("shared cart labels the displayed amount as products only, exposes copy, and delegates order calculations", () => {
   const order = createOrderHelpers();
-  assert.match(sharedCart, /Total dos produtos, sem frete/);
-  assert.match(sharedCart, /Frete desconhecido não é gratuito/);
+  assert.match(sharedCart, /Total sem frete/);
+  assert.match(sharedCart, /Frete não incluído\. Valor e prazo confirmados antes do pagamento\./);
+  assert.match(sharedCart, /id="santinoGlobalCartDemandDetails"/);
+  assert.match(sharedCart, /Ver resumo de volumes/);
   assert.match(sharedCart, /Enviar pedido para conferência/);
   assert.match(sharedCart, /Copiar pedido/);
   assert.match(sharedCart, /function summarizeDecantDemand\(items\)/);
@@ -224,4 +226,15 @@ test("CEP lookup ignores stale responses after CEP edits or delivery mode change
     2,
     "both successful and failed responses must reject stale lookups"
   );
+});
+
+test("shared cart uses one scroll area and keeps the volume summary collapsed by default", () => {
+  assert.match(sharedCart, /<details class="santino-global-cart-demand-details"[^>]*hidden>/);
+  assert.match(sharedCart, /santinoGlobalCartDemandDetails/);
+  assert.match(sharedCart, /display:block!important;[\s\S]*overflow-y:auto!important/);
+  assert.match(sharedCart, /\.santino-global-cart-items\{[\s\S]*overflow:visible!important/);
+  assert.match(sharedCart, /\.santino-global-cart-footer\{[\s\S]*overflow:visible!important/);
+  assert.match(sharedCart, /Informe o CEP de destino\./);
+  assert.match(sharedCart, /Informe o bairro para entrega\./);
+  assert.doesNotMatch(sharedCart, /Frete desconhecido não é gratuito/);
 });
