@@ -153,7 +153,7 @@ test("CEP lookup accepts matching Brazilian CEP data and rejects mismatched or i
   const order = createOrderHelpers();
   assert.deepEqual(JSON.parse(JSON.stringify(order.normalizeCepLookup({
     cep: "36570-000", city: "Viçosa", state: "MG", neighborhood: "Centro", street: "Praça Silviano Brandão"
-  }, "36570000")), {
+  }, "36570000"))), {
     city: "Viçosa", state: "MG", neighborhood: "Centro", street: "Praça Silviano Brandão"
   });
   assert.equal(order.normalizeCepLookup({ cep: "36570-001", city: "Viçosa", state: "MG" }, "36570000"), null);
