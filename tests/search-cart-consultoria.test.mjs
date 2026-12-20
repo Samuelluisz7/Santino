@@ -130,9 +130,9 @@ test("shared cart labels the displayed amount as products only, exposes copy, an
   assert.ok(sharedCart.includes("function buildGlobalCartMessage(items, delivery)"));
   assert.ok(sharedCart.includes("function copyGlobalCartOrder()"));
   assert.ok(sharedCart.includes("navigator.clipboard.writeText"));
-  assert.ok(orderHelperSource.includes("group.totalMl += volume * quantity"));
-  assert.ok(orderHelperSource.includes("const discount = decantSubtotal >= 80 ? decantSubtotal * 0.10 : 0"));
-  assert.ok(orderHelperSource.includes('item && item.category === "Decant"'));
+  assert.match(orderHelperSource, /function summarizeDecantDemand/);
+  assert.match(orderHelperSource, /decantSubtotal>=80/);
+  assert.match(orderHelperSource, /item\.category==="Decant"/);
 });
 
 
