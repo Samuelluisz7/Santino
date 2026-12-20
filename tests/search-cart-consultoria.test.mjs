@@ -107,13 +107,6 @@ test("unrelated misspellings are rejected while a transposed brand is corrected"
   assert.deepEqual(Array.from(assist.popularBrands(rows, 4)), ["Nautica"]);
 });
 
-
-  const assist = createSearchAssist();
-  assert.equal(assist.findSuggestion(rows, "zxqplm"), null);
-  assert.equal(assist.findSuggestion(rows, "diro"), null);
-  assert.deepEqual(Array.from(assist.popularBrands(rows, 4)), ["Nautica"]);
-});
-
 test("search page preserves the typed text while applying an explicitly selected suggestion", () => {
   assert.match(searchPage, /id="searchSuggestion"/);
   assert.match(searchPage, /search-assist\.js/);
