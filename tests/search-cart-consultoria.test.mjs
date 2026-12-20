@@ -149,6 +149,26 @@ test("delivery collection validates local neighborhoods and eight-digit CEPs", (
   assert.match(order.validateDelivery("unknown", "Centro").error, /Selecione/);
 });
 
+test("CEP lookup accepts matching Brazilian CEP data and rejects mismatched or incomplete responses", () => {
+  const order = createOrderHelpers();
+  assert.deepEqual(JSON.parse(JSON.stringify(order.normalizeCepLookup({
+    cep: "36570-000", city: "Viçosa", state: "MG", neighborhood: "Centro", street: "Praça Silviano Brandão"
+  }, "36570000")), {
+    city: "Viçosa", state: "MG", neighborhood: "Centro", street: "Praça Silviano Brandão"
+  });
+  assert.equal(order.normalizeCepLookup({ cep: "36570-001", city: "Viçosa", state: "MG" }, "36570000"), null);
+  assert.equal(order.normalizeCepLookup({ cep: "36570000", city: "", state: "MG" }, "36570000"), null);
+});
+
+test("order message includes the destination identified by CEP but never invents freight", () => {
+  const order = createOrderHelpers();
+  const message = order.buildOrderMessage([], {
+    valid: true, label: "CEP", value: "36570-000", city: "Viçosa", state: "MG", neighborhood: "Centro"
+  }, value => "R$ " + value.toFixed(2));
+  assert.match(message, /Destino identificado pelo CEP: Viçosa \/ MG — Centro/);
+  assert.match(message, /Frete e prazo: não cotados; não incluídos no total/);
+});
+
 test("decant demand sums every presentation by fragrance without inventing a stock threshold", () => {
   const order = createOrderHelpers();
   const demand = order.summarizeDecantDemand([
