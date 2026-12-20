@@ -84,8 +84,9 @@
           <p id="santinoGlobalCartGoalCopy"></p><div class="santino-global-cart-track"><span id="santinoGlobalCartGoalFill"></span></div>
           <div class="santino-global-cart-goal-meta"><span id="santinoGlobalCartGoalValue"></span><span>Meta: R$ 80,00</span></div>
         </div>
-        <div class="santino-global-cart-items" id="santinoGlobalCartItems"></div>
-        <div class="santino-global-cart-demand" id="santinoGlobalCartDemand" hidden></div>
+        <div class="santino-global-cart-items" id="santinoGlobalCartItems">
+          <div class="santino-global-cart-demand" id="santinoGlobalCartDemand" hidden></div>
+        </div>
         <footer class="santino-global-cart-footer">
           <div class="santino-global-cart-summary">
             <div><span>Subtotal dos produtos conhecidos</span><strong id="santinoGlobalCartSubtotal"></strong></div>
@@ -354,6 +355,7 @@
     const list = globalCartRoot.querySelector("#santinoGlobalCartItems");
     if (!items.length) {
       list.innerHTML = '<div class="santino-global-cart-empty"><span aria-hidden="true">✦</span><strong>Seu carrinho está vazio.</strong><p>Escolha uma fragrância para começar sua compra.</p><div class="santino-global-cart-empty-actions"><a href="frascos.html">Ver frascos inteiros</a><a href="decants.html">Explorar decants</a></div></div>';
+      list.appendChild(demandPanel);
       return;
     }
     list.innerHTML = items.map(function (item) {
@@ -370,6 +372,7 @@
         '<div class="santino-global-cart-actions"><button type="button" data-global-cart-minus="' + key + '" aria-label="Diminuir quantidade">−</button><span>' + qty + '</span><button type="button" data-global-cart-plus="' + key + '" aria-label="Aumentar quantidade">＋</button><button type="button" data-global-cart-remove="' + key + '">Remover</button></div></div>' +
         '<strong class="santino-global-cart-item-price">' + itemPrice + '</strong></article>';
     }).join("");
+    list.appendChild(demandPanel);
   }
 
   function openGlobalCart() {
