@@ -134,6 +134,7 @@
   }
 
   let cartCepLookup = null;
+  let cartCepLookupSequence = 0;
 
   function currentCartDelivery(requireValue) {
     const type = globalCartRoot.querySelector("#santinoGlobalCartDeliveryType");
@@ -184,6 +185,7 @@
       input.autocomplete = "off";
       if (help) help.textContent = "Informe o bairro de Viçosa. A SANTINO confirmará a taxa e o prazo antes do pagamento; o endereço completo será solicitado no atendimento, se necessário.";
     }
+    cartCepLookupSequence += 1;
     cartCepLookup = null;
     const status = globalCartRoot.querySelector("#santinoGlobalCartCepStatus");
     if (status) { status.hidden = true; status.textContent = ""; }
@@ -197,6 +199,7 @@
     if (!type || !input || type.value !== "other") return;
     const digits = input.value.split("").filter(function (character) { return character >= "0" && character <= "9"; }).join("").slice(0, 8);
     input.value = digits.length > 5 ? digits.slice(0, 5) + "-" + digits.slice(5) : digits;
+    cartCepLookupSequence += 1;
     cartCepLookup = null;
     const status = globalCartRoot.querySelector("#santinoGlobalCartCepStatus");
     if (status) { status.hidden = true; status.textContent = ""; }
@@ -208,6 +211,7 @@
     const status = globalCartRoot.querySelector("#santinoGlobalCartCepStatus");
     if (!type || type.value !== "other" || !input || !status) return;
     const cep = input.value.replace(/\D/g, "");
+    const sequence = ++cartCepLookupSequence;
     cartCepLookup = null;
     if (cep.length !== 8) { status.hidden = true; status.textContent = ""; return; }
     status.hidden = false;
@@ -221,13 +225,13 @@
       const helpers = window.SANTINO_ORDER_HELPERS;
       const normalized = helpers && helpers.normalizeCepLookup ? helpers.normalizeCepLookup(data, cep) : null;
       if (!normalized) throw new Error("Resposta de CEP inválida");
-      if (input.value.replace(/\D/g, "") !== cep || type.value !== "other") return;
+      if (sequence !== cartCepLookupSequence || input.value.replace(/\D/g, "") !== cep || type.value !== "other") return;
       cartCepLookup = Object.assign({ cep: cep }, normalized);
       status.textContent = "Localidade identificada: " + normalized.city + " / " + normalized.state +
         (normalized.neighborhood ? " — " + normalized.neighborhood : "") +
         ". Frete e prazo ainda precisam ser cotados.";
     } catch (error) {
-      if (input.value.replace(/\D/g, "") !== cep) return;
+      if (sequence !== cartCepLookupSequence || input.value.replace(/\D/g, "") !== cep || type.value !== "other") return;
       status.textContent = "Não foi possível localizar o CEP automaticamente. O pedido ainda poderá ser enviado para conferência manual.";
     }
   }
