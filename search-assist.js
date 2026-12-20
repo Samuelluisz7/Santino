@@ -16,19 +16,28 @@
       return queryTokens.every(function (token) { return searchable.includes(token); });
     });
   }
+  // Damerau-Levenshtein restrita: além de inserir, remover e substituir,
+  // conta a troca de dois caracteres adjacentes como um único erro.
   function editDistance(left, right) {
     if (left === right) return 0;
     if (!left.length) return right.length;
     if (!right.length) return left.length;
+    let previousPrevious = null;
     let previous = Array.from({ length: right.length + 1 }, function (_, i) { return i; });
     for (let i = 1; i <= left.length; i += 1) {
       const current = [i];
       for (let j = 1; j <= right.length; j += 1) {
         current[j] = Math.min(
-          current[j - 1] + 1, previous[j] + 1,
+          current[j - 1] + 1,
+          previous[j] + 1,
           previous[j - 1] + (left[i - 1] === right[j - 1] ? 0 : 1)
         );
+        if (i > 1 && j > 1 && previousPrevious &&
+            left[i - 1] === right[j - 2] && left[i - 2] === right[j - 1]) {
+          current[j] = Math.min(current[j], previousPrevious[j - 2] + 1);
+        }
       }
+      previousPrevious = previous;
       previous = current;
     }
     return previous[right.length];
@@ -58,7 +67,10 @@
         Math.min(word.length, queryToken.length) >= 4) return 0.04;
     const distance = editDistance(queryToken, word);
     const allowedDistance = maxLength >= 9 ? 2 : 1;
-    if (distance <= allowedDistance && distance / maxLength <= 0.24) {
+    // Uma alteração em quatro letras equivale a 25% do termo; ainda é
+    // uma correção plausível quando existe um único candidato claro.
+    const ratioLimit = maxLength <= 4 ? 0.30 : maxLength <= 5 ? 0.22 : 0.24;
+    if (distance <= allowedDistance && distance / maxLength <= ratioLimit) {
       return 0.12 + distance * 0.04;
     }
     return Infinity;

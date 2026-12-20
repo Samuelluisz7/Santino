@@ -68,10 +68,42 @@ test("the actual search catalog resolves Voage without treating shared product w
   assert.ok(matches.some(product => product.name === "Nautica Voyage"));
   assert.ok(matches.some(product => product.name === "Club 6 Voyage"));
 });
-test("unrelated or ambiguous misspellings do not return a perfume suggestion", () => {
+test("the actual search catalog corrects a one-letter error in the four-letter Egeo name", () => {
+  const match = searchPage.match(/const products = (\[[\s\S]*?\n  \]);\s*\n\s*const IMAGE_BY_PRODUCT_ID/);
+  assert.ok(match, "the published search index should be extractable from buscar.html");
+  const catalog = vm.runInNewContext(match[1]);
+  const assist = createSearchAssist();
+  const suggestion = assist.findSuggestion(catalog, "Egio");
+  assert.ok(suggestion);
+  assert.equal(suggestion.name, "Egeo");
+  assert.ok(catalog.some(product =>
+    assist.normalize([product.name, product.brand, product.category, product.terms].join(" "))
+      .includes("egeo")
+  ));
+});
+
+test("search suggestions recognize adjacent transpositions such as Voayge", () => {
+  const assist = createSearchAssist();
+  const suggestion = assist.findSuggestion(rows, "Voayge");
+  assert.ok(suggestion);
+  assert.equal(suggestion.name, "Voyage");
+});
+
+test("equally close catalog words remain ambiguous and do not produce a guess", () => {
+  const assist = createSearchAssist();
+  const ambiguousRows = [
+    { name: "Bata", brand: "", terms: "" },
+    { name: "Baca", brand: "", terms: "" }
+  ];
+  assert.equal(assist.findSuggestion(ambiguousRows, "Bada"), null);
+});
+
+test("unrelated misspellings are rejected while a transposed brand is corrected", () => {
   const assist = createSearchAssist();
   assert.equal(assist.findSuggestion(rows, "zxqplm"), null);
-  assert.equal(assist.findSuggestion(rows, "diro"), null);
+  const correctedBrand = assist.findSuggestion(rows, "diro");
+  assert.ok(correctedBrand);
+  assert.equal(correctedBrand.name, "Dior");
   assert.deepEqual(Array.from(assist.popularBrands(rows, 4)), ["Nautica"]);
 });
 
