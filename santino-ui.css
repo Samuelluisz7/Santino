@@ -1935,3 +1935,19 @@ body.santino-menu-open{overflow:hidden}
  .santino-global-cart-delivery{padding:9px;gap:6px}
  .santino-global-cart-delivery select,.santino-global-cart-delivery input{min-height:46px;font-size:14px}
 }
+
+
+/* Consulta de CEP e identificação do destino no carrinho. */
+.santino-global-cart-cep-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.santino-global-cart-cep-row input,.santino-global-cart-address input{width:100%;min-width:0;min-height:44px;padding:10px 11px;border:1px solid #554a38;border-radius:3px;background:#0f0e0c;color:#f3eadb;font:inherit;font-size:13px}
+.santino-global-cart-cep-row button{min-height:44px;padding:9px 12px;border:1px solid #8c7652;border-radius:3px;background:#c9b18b;color:#171512;font-size:11px;font-weight:700;white-space:nowrap}
+.santino-global-cart-cep-row button:disabled{opacity:.65;cursor:wait}
+.santino-global-cart-address{display:grid;gap:7px;padding:11px;margin-top:9px;border:1px solid #504330;background:#13120f}
+.santino-global-cart-address[hidden]{display:none!important}
+.santino-global-cart-address-label{color:#b9a27b;font-size:9px;font-weight:700;letter-spacing:.14em}
+.santino-global-cart-address strong{color:#f0e3ce;font-size:12px;line-height:1.45}
+.santino-global-cart-address span:not(.santino-global-cart-address-label){color:#bdb19e;font-size:11px}
+.santino-global-cart-address label{margin-top:3px;color:#d9c9ad;font-size:11px;font-weight:700}
+.santino-global-cart-route-status{margin:2px 0 0;padding:9px;border-left:2px solid #8c7652;background:#1b1812;color:#d9c9ad;font-size:10px;line-height:1.5}
+.santino-global-cart-cep-row input:focus-visible,.santino-global-cart-address input:focus-visible,.santino-global-cart-cep-row button:focus-visible{outline:2px solid #c9b18b;outline-offset:2px}
+@media(max-width:390px){.santino-global-cart-cep-row{grid-template-columns:1fr}.santino-global-cart-cep-row button{width:100%}}
