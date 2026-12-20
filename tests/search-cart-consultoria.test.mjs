@@ -233,8 +233,8 @@ test("shared cart uses one scroll area and keeps the volume summary collapsed by
   assert.match(sharedCart, /<details class="santino-global-cart-demand-details"[^>]*hidden>/);
   assert.match(sharedCart, /santinoGlobalCartDemandDetails/);
   assert.match(sharedCartStyles, /display:block!important;[\s\S]*overflow-y:auto!important/);
-  assert.match(sharedCart, /\.santino-global-cart-items\{[\s\S]*overflow:visible!important/);
-  assert.match(sharedCart, /\.santino-global-cart-footer\{[\s\S]*overflow:visible!important/);
+  assert.match(sharedCartStyles, /\.santino-global-cart-items\{[\s\S]*overflow:visible!important/);
+  assert.match(sharedCartStyles, /\.santino-global-cart-footer\{[\s\S]*overflow:visible!important/);
   assert.match(sharedCart, /Informe o CEP de destino\./);
   assert.match(sharedCart, /Informe o bairro para entrega\./);
   assert.doesNotMatch(sharedCart, /Frete desconhecido não é gratuito/);
