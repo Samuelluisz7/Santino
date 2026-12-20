@@ -6,11 +6,12 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const [helperSource, searchPage, liveSearch, sharedCart, orderHelperSource] = await Promise.all([
+const [helperSource, searchPage, liveSearch, sharedCart, sharedCartStyles, orderHelperSource] = await Promise.all([
   readFile(path.join(ROOT, "search-assist.js"), "utf8"),
   readFile(path.join(ROOT, "buscar.html"), "utf8"),
   readFile(path.join(ROOT, "search-catalog-live.js"), "utf8"),
   readFile(path.join(ROOT, "santino-ui.js"), "utf8"),
+  readFile(path.join(ROOT, "santino-ui.css"), "utf8"),
   readFile(path.join(ROOT, "cart-order.js"), "utf8"),
 ]);
 
@@ -121,11 +122,13 @@ test("search page preserves the typed text while applying an explicitly selected
 
 test("shared cart labels the displayed amount as products only, exposes copy, and delegates order calculations", () => {
   const order = createOrderHelpers();
-  assert.match(sharedCart, /Total dos produtos, sem frete/);
-  assert.match(sharedCart, /Frete desconhecido não é gratuito/);
+  assert.match(sharedCart, /Total sem frete/);
+  assert.match(sharedCart, /Frete não incluído\. Valor e prazo confirmados antes do pagamento\./);
+  assert.doesNotMatch(sharedCart, /santinoGlobalCartDemandDetails|santinoGlobalCartDemand|Ver resumo de volumes/);
+  assert.doesNotMatch(sharedCart, /Ver resumo de volumes|santinoGlobalCartDemandDetails|santinoGlobalCartDemand/);
   assert.match(sharedCart, /Enviar pedido para conferência/);
   assert.match(sharedCart, /Copiar pedido/);
-  assert.match(sharedCart, /function summarizeDecantDemand\(items\)/);
+  assert.doesNotMatch(sharedCart, /function summarizeDecantDemand\(items\)/);
   assert.match(sharedCart, /SANTINO_ORDER_HELPERS/);
   assert.ok(sharedCart.includes("function buildGlobalCartMessage(items, delivery)"));
   assert.ok(sharedCart.includes("function copyGlobalCartOrder()"));
@@ -147,6 +150,26 @@ test("delivery collection validates local neighborhoods and eight-digit CEPs", (
   });
   assert.match(order.validateDelivery("other", "3657").error, /8 números/);
   assert.match(order.validateDelivery("unknown", "Centro").error, /Selecione/);
+});
+
+test("CEP lookup accepts matching Brazilian CEP data and rejects mismatched or incomplete responses", () => {
+  const order = createOrderHelpers();
+  assert.deepEqual(JSON.parse(JSON.stringify(order.normalizeCepLookup({
+    cep: "36570-000", city: "Viçosa", state: "MG", neighborhood: "Centro", street: "Praça Silviano Brandão"
+  }, "36570000"))), {
+    city: "Viçosa", state: "MG", neighborhood: "Centro", street: "Praça Silviano Brandão"
+  });
+  assert.equal(order.normalizeCepLookup({ cep: "36570-001", city: "Viçosa", state: "MG" }, "36570000"), null);
+  assert.equal(order.normalizeCepLookup({ cep: "36570000", city: "", state: "MG" }, "36570000"), null);
+});
+
+test("order message includes the destination identified by CEP but never invents freight", () => {
+  const order = createOrderHelpers();
+  const message = order.buildOrderMessage([], {
+    valid: true, label: "CEP", value: "36570-000", city: "Viçosa", state: "MG", neighborhood: "Centro"
+  }, value => "R$ " + value.toFixed(2));
+  assert.match(message, /Destino identificado pelo CEP: Viçosa \/ MG — Centro/);
+  assert.match(message, /Frete e prazo: não cotados; não incluídos no total/);
 });
 
 test("decant demand sums every presentation by fragrance without inventing a stock threshold", () => {
@@ -180,13 +203,48 @@ test("order message includes locality, requested volumes and product-only totals
   assert.match(noLocality, /Localidade: não informada/);
 });
 
-test("cart requires a neighborhood or CEP before sending and keeps copy available", () => {
+test("cart allows checkout without a destination, validates any entered neighborhood or CEP, and keeps copy available", () => {
   assert.match(sharedCart, /id="santinoGlobalCartDeliveryType"/);
   assert.match(sharedCart, /id="santinoGlobalCartDeliveryValue"/);
-  assert.match(sharedCart, /currentCartDelivery\(true\)/);
-  assert.match(sharedCart, /currentCartDelivery\(false\)/);
+  assert.doesNotMatch(sharedCart, /currentCartDelivery\(true\)/);
+  assert.ok((sharedCart.match(/currentCartDelivery\(false\)/g) || []).length >= 2);
+  assert.match(sharedCart, /id="santinoGlobalCartDeliveryValue"[^>]*aria-describedby=/);
+  assert.doesNotMatch(sharedCart.match(/<input id="santinoGlobalCartDeliveryValue"[^>]*>/)?.[0] || "", /\brequired\b/);
   assert.match(sharedCart, /window\.SANTINO_ORDER_HELPERS/);
   assert.doesNotMatch(sharedCart, /GLOBAL_CART_HIGH_VOLUME_ML/);
   assert.doesNotMatch(sharedCart, /group\.totalMl > 100/);
   assert.match(orderHelperSource, /Frete e prazo: não cotados/);
+});
+
+
+test("CEP lookup ignores stale responses after CEP edits or delivery mode changes", () => {
+  assert.match(sharedCart, /let cartCepLookupSequence = 0;/);
+  assert.match(sharedCart, /const sequence = \+\+cartCepLookupSequence;/);
+  assert.ok(
+    (sharedCart.match(/cartCepLookupSequence \+= 1;/g) || []).length >= 2,
+    "editing the CEP or changing delivery mode must invalidate an active lookup"
+  );
+  assert.equal(
+    (sharedCart.match(/sequence !== cartCepLookupSequence/g) || []).length,
+    2,
+    "both successful and failed responses must reject stale lookups"
+  );
+});
+
+test("shared cart omits redundant volume summary and keeps a single scroll area", () => {
+  assert.doesNotMatch(sharedCart, /santinoGlobalCartDemand|santino-global-cart-demand|Ver resumo de volumes|function summarizeDecantDemand/);
+  assert.match(sharedCartStyles, /display:block!important;[\s\S]*overflow-y:auto!important/);
+  assert.match(sharedCartStyles, /\.santino-global-cart-items\{[\s\S]*overflow:visible!important/);
+  assert.match(sharedCartStyles, /\.santino-global-cart-footer\{[\s\S]*overflow:visible!important/);
+  assert.match(sharedCart, /Bairro para entrega em Viçosa \(opcional\)/);
+  assert.match(sharedCart, /Opcional nesta etapa/);
+  assert.match(sharedCart, /CEP de destino \(opcional\)/);
+  assert.doesNotMatch(sharedCart, /Frete desconhecido não é gratuito/);
+  assert.match(orderHelperSource, /summarizeDecantDemand/);
+  assert.match(sharedCart, /globalCartPreviousFocus\.focus\(\)/);
+  assert.match(sharedCart, /event\.key === "Escape"/);
+  assert.match(sharedCart, /event\.key !== "Tab"/);
+  assert.match(sharedCartStyles, /@media\(min-width:521px\)/);
+  assert.match(sharedCartStyles, /width:min\(520px,calc\(100vw - 28px\)\)/);
+  assert.match(sharedCartStyles, /@media\(min-width:521px\) and \(max-height:700px\)/);
 });

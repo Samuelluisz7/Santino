@@ -68,6 +68,8 @@
   }
 
   let globalCartRoot = null;
+  let globalCartPreviousFocus = null;
+  let globalCartPreviousOverflow = "";
   if (document.querySelector(".cart-link, .cart-button")) {
     globalCartRoot = document.createElement("div");
     globalCartRoot.className = "santino-global-cart";
@@ -85,29 +87,29 @@
           <div class="santino-global-cart-goal-meta"><span id="santinoGlobalCartGoalValue"></span><span>Meta: R$ 80,00</span></div>
         </div>
         <div class="santino-global-cart-items" id="santinoGlobalCartItems"></div>
-        <div class="santino-global-cart-demand" id="santinoGlobalCartDemand" hidden></div>
         <footer class="santino-global-cart-footer">
           <div class="santino-global-cart-summary">
-            <div><span>Subtotal dos produtos conhecidos</span><strong id="santinoGlobalCartSubtotal"></strong></div>
+            <div><span>Subtotal</span><strong id="santinoGlobalCartSubtotal"></strong></div>
             <div id="santinoGlobalCartDiscountRow" hidden><span>Desconto nos decants</span><strong id="santinoGlobalCartDiscount"></strong></div>
-            <div class="santino-global-cart-total"><span>Total dos produtos, sem frete</span><strong id="santinoGlobalCartTotal"></strong></div>
+            <div class="santino-global-cart-total"><span>Total sem frete</span><strong id="santinoGlobalCartTotal"></strong></div>
             <p id="santinoGlobalCartPending" hidden></p>
           </div>
-          <p class="santino-global-cart-shipping-note">Este total não inclui frete. Para entrega em Viçosa, informe o bairro; para outras cidades, informe o CEP. A SANTINO confirmará custo e prazo antes do pagamento. Frete desconhecido não é gratuito.</p>
+          <p class="santino-global-cart-shipping-note">Frete não incluído. Valor e prazo confirmados antes do pagamento.</p>
           <div class="santino-global-cart-delivery">
             <label for="santinoGlobalCartDeliveryType">Local da entrega</label>
             <select id="santinoGlobalCartDeliveryType" aria-describedby="santinoGlobalCartDeliveryHelp">
               <option value="vicosa">Viçosa — entrega local</option>
               <option value="other">Outra cidade — envio</option>
             </select>
-            <label for="santinoGlobalCartDeliveryValue" id="santinoGlobalCartDeliveryLabel">Bairro para entrega em Viçosa</label>
-            <input id="santinoGlobalCartDeliveryValue" type="text" maxlength="80" placeholder="Ex.: Centro" autocomplete="off" required aria-describedby="santinoGlobalCartDeliveryHelp">
-            <small id="santinoGlobalCartDeliveryHelp">Informe apenas o bairro ou CEP nesta etapa. O endereço completo será solicitado no atendimento, se necessário.</small>
+            <label for="santinoGlobalCartDeliveryValue" id="santinoGlobalCartDeliveryLabel">Bairro para entrega em Viçosa (opcional)</label>
+            <input id="santinoGlobalCartDeliveryValue" type="text" maxlength="80" placeholder="Ex.: Centro" autocomplete="off" aria-describedby="santinoGlobalCartDeliveryHelp">
+            <small id="santinoGlobalCartDeliveryHelp">Opcional nesta etapa. A entrega será confirmada no atendimento.</small>
             <p id="santinoGlobalCartDeliveryError" role="alert" hidden></p>
+            <p id="santinoGlobalCartCepStatus" class="santino-global-cart-cep-status" role="status" aria-live="polite" hidden></p>
           </div>
           <button class="santino-global-cart-checkout" type="button" id="santinoGlobalCartCheckout">Enviar pedido para conferência</button>
           <button class="santino-global-cart-copy" type="button" id="santinoGlobalCartCopy">Copiar pedido</button>
-          <p class="santino-global-cart-note">O atendimento público cadastrado é pelo WhatsApp. O pedido só será confirmado depois da revisão dos produtos, preços, disponibilidade, entrega e pagamento.</p>
+          <p class="santino-global-cart-note">Pedido sujeito à conferência de preço, disponibilidade e entrega.</p>
         </footer>
       </section>`;
     document.body.appendChild(globalCartRoot);
@@ -115,13 +117,6 @@
 
   function globalCartMoney(value) {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
-  }
-
-  function summarizeDecantDemand(items) {
-    const helpers = window.SANTINO_ORDER_HELPERS;
-    return helpers && typeof helpers.summarizeDecantDemand === "function"
-      ? helpers.summarizeDecantDemand(items)
-      : [];
   }
 
   function buildGlobalCartMessage(items, delivery) {
@@ -132,12 +127,15 @@
     return helpers.buildOrderMessage(items, delivery, globalCartMoney);
   }
 
+  let cartCepLookup = null;
+  let cartCepLookupSequence = 0;
+
   function currentCartDelivery(requireValue) {
     const type = globalCartRoot.querySelector("#santinoGlobalCartDeliveryType");
     const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
     const error = globalCartRoot.querySelector("#santinoGlobalCartDeliveryError");
     const raw = input ? input.value : "";
-    if (!requireValue && !String(raw).trim()) {
+    if (!String(raw).trim()) {
       if (error) { error.hidden = true; error.textContent = ""; }
       return null;
     }
@@ -145,6 +143,13 @@
     const result = helpers && typeof helpers.validateDelivery === "function"
       ? helpers.validateDelivery(type ? type.value : "", raw)
       : { valid: false, error: "Não foi possível validar o local de entrega. Atualize a página e tente novamente." };
+    if (result.valid && result.type === "other" && cartCepLookup &&
+        cartCepLookup.cep === result.value.replace(/\D/g, "")) {
+      result.city = cartCepLookup.city;
+      result.state = cartCepLookup.state;
+      result.neighborhood = cartCepLookup.neighborhood;
+      result.street = cartCepLookup.street;
+    }
     if (error) {
       error.textContent = result.valid ? "" : result.error;
       error.hidden = Boolean(result.valid);
@@ -160,20 +165,24 @@
     const help = globalCartRoot.querySelector("#santinoGlobalCartDeliveryHelp");
     if (!type || !label || !input) return;
     if (type.value === "other") {
-      label.textContent = "CEP de destino";
+      label.textContent = "CEP de destino (opcional)";
       input.placeholder = "00000-000";
       input.maxLength = 9;
       input.inputMode = "numeric";
       input.autocomplete = "postal-code";
-      if (help) help.textContent = "Informe o CEP para a SANTINO consultar o custo e o prazo do envio. Não inclua endereço completo nesta etapa.";
+      if (help) help.textContent = "Opcional nesta etapa. O envio será cotado no atendimento.";
     } else {
-      label.textContent = "Bairro para entrega em Viçosa";
+      label.textContent = "Bairro para entrega em Viçosa (opcional)";
       input.placeholder = "Ex.: Centro";
       input.maxLength = 80;
       input.inputMode = "text";
       input.autocomplete = "off";
-      if (help) help.textContent = "Informe o bairro de Viçosa. A SANTINO confirmará a taxa e o prazo antes do pagamento; o endereço completo será solicitado no atendimento, se necessário.";
+      if (help) help.textContent = "Opcional nesta etapa. A entrega será combinada no atendimento.";
     }
+    cartCepLookupSequence += 1;
+    cartCepLookup = null;
+    const status = globalCartRoot.querySelector("#santinoGlobalCartCepStatus");
+    if (status) { status.hidden = true; status.textContent = ""; }
     const error = globalCartRoot.querySelector("#santinoGlobalCartDeliveryError");
     if (error) { error.hidden = true; error.textContent = ""; }
   }
@@ -184,6 +193,41 @@
     if (!type || !input || type.value !== "other") return;
     const digits = input.value.split("").filter(function (character) { return character >= "0" && character <= "9"; }).join("").slice(0, 8);
     input.value = digits.length > 5 ? digits.slice(0, 5) + "-" + digits.slice(5) : digits;
+    cartCepLookupSequence += 1;
+    cartCepLookup = null;
+    const status = globalCartRoot.querySelector("#santinoGlobalCartCepStatus");
+    if (status) { status.hidden = true; status.textContent = ""; }
+  }
+
+  async function lookupCartCep() {
+    const type = globalCartRoot.querySelector("#santinoGlobalCartDeliveryType");
+    const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
+    const status = globalCartRoot.querySelector("#santinoGlobalCartCepStatus");
+    if (!type || type.value !== "other" || !input || !status) return;
+    const cep = input.value.replace(/\D/g, "");
+    const sequence = ++cartCepLookupSequence;
+    cartCepLookup = null;
+    if (cep.length !== 8) { status.hidden = true; status.textContent = ""; return; }
+    status.hidden = false;
+    status.textContent = "Consultando o CEP…";
+    try {
+      const response = await fetch("https://brasilapi.com.br/api/cep/v2/" + cep, {
+        headers: { Accept: "application/json" }
+      });
+      if (!response.ok) throw new Error("CEP não encontrado");
+      const data = await response.json();
+      const helpers = window.SANTINO_ORDER_HELPERS;
+      const normalized = helpers && helpers.normalizeCepLookup ? helpers.normalizeCepLookup(data, cep) : null;
+      if (!normalized) throw new Error("Resposta de CEP inválida");
+      if (sequence !== cartCepLookupSequence || input.value.replace(/\D/g, "") !== cep || type.value !== "other") return;
+      cartCepLookup = Object.assign({ cep: cep }, normalized);
+      status.textContent = "Localidade identificada: " + normalized.city + " / " + normalized.state +
+        (normalized.neighborhood ? " — " + normalized.neighborhood : "") +
+        ". Frete e prazo ainda precisam ser cotados.";
+    } catch (error) {
+      if (sequence !== cartCepLookupSequence || input.value.replace(/\D/g, "") !== cep || type.value !== "other") return;
+      status.textContent = "Não foi possível localizar o CEP automaticamente. O pedido ainda poderá ser enviado para conferência manual.";
+    }
   }
 
   function fallbackCopyGlobalCartOrder(message) {
@@ -242,6 +286,23 @@
 
   window.SantinoCartToast = showGlobalCartToast;
 
+  function resolveGlobalCartImage(item) {
+    const isValidImagePath = function (value) {
+      return typeof value === "string" && /^(https:\/\/|\/(?!\/)|\.\.?\/|[a-z0-9_-]+\/)/i.test(value.trim());
+    };
+    if (isValidImagePath(item && item.image)) return item.image.trim();
+    const productId = String(item && item.id || "");
+    if (!productId) return "";
+    const catalogImages = document.querySelectorAll("img.product-photo[data-product-id]");
+    for (const image of catalogImages) {
+      if (image.dataset.productId === productId) {
+        const source = image.getAttribute("src") || image.currentSrc;
+        if (isValidImagePath(source)) return source.trim();
+      }
+    }
+    return "";
+  }
+
   function renderGlobalCart() {
     if (!globalCartRoot) return;
     const items = readCartItems();
@@ -274,16 +335,6 @@
     const pending = globalCartRoot.querySelector("#santinoGlobalCartPending");
     pending.hidden = pendingItems === 0;
     pending.textContent = pendingItems ? pendingItems + " item(ns) aguardam confirmação de preço." : "";
-    const demandPanel = globalCartRoot.querySelector("#santinoGlobalCartDemand");
-    const demand = summarizeDecantDemand(items);
-    demandPanel.hidden = demand.length === 0;
-    demandPanel.innerHTML = demand.length
-      ? '<strong class="santino-global-cart-demand-title">Volume solicitado por fragrância</strong><ul>' +
-        demand.map(function (group) {
-          return '<li><span><strong>' + globalCartEscape(group.name) + '</strong><small>' +
-            globalCartEscape(group.brand) + ' · ' + group.totalMl + ' ml solicitados · ' + group.units + ' unidade(s)</small></span></li>';
-        }).join("") + '</ul><p>O volume acima representa a solicitação do cliente, não estoque físico disponível. A SANTINO confirma a compra com o fornecedor antes de aceitar o prazo.</p>'
-      : "";
     const list = globalCartRoot.querySelector("#santinoGlobalCartItems");
     if (!items.length) {
       list.innerHTML = '<div class="santino-global-cart-empty"><span aria-hidden="true">✦</span><strong>Seu carrinho está vazio.</strong><p>Escolha uma fragrância para começar sua compra.</p><div class="santino-global-cart-empty-actions"><a href="frascos.html">Ver frascos inteiros</a><a href="decants.html">Explorar decants</a></div></div>';
@@ -293,12 +344,10 @@
       const key = globalCartEscape(item.key);
       const qty = Math.max(1, Number(item.qty) || 1);
       const itemPrice = typeof item.price === "number" && Number.isFinite(item.price) ? globalCartMoney(item.price * qty) : "A confirmar";
-      const imageSource = typeof item.image === "string" && /^(https:\/\/|\/(?!\/)|\.\.?\/|[a-z0-9_-]+\/)/i.test(item.image.trim())
-        ? item.image.trim()
-        : "";
+      const imageSource = resolveGlobalCartImage(item);
       const image = imageSource
-        ? '<div class="santino-global-cart-image"><img src="' + globalCartEscape(imageSource) + '" alt="' + globalCartEscape(item.name || "Perfume") + '" loading="lazy" onerror="this.parentElement.hidden=true"></div>'
-        : '';
+        ? '<div class="santino-global-cart-image"><img src="' + globalCartEscape(imageSource) + '" alt="' + globalCartEscape(item.name || "Perfume") + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true"></div>'
+        : '<div class="santino-global-cart-image santino-global-cart-image-missing" aria-hidden="true"></div>';
       return '<article class="santino-global-cart-item">' + image +
         '<div class="santino-global-cart-product"><strong>' + globalCartEscape(item.name) + '</strong>' +
         '<small>' + globalCartEscape(item.brand) + ' · ' + globalCartEscape(item.category || "Produto") + ' · ' + globalCartEscape(item.ml) + ' ml</small>' +
@@ -310,9 +359,13 @@
   function openGlobalCart() {
     if (!globalCartRoot) return;
     renderGlobalCart();
+    globalCartPreviousFocus = document.activeElement;
+    globalCartPreviousOverflow = document.body.style.overflow;
     globalCartRoot.classList.add("is-open");
     globalCartRoot.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    const panel = globalCartRoot.querySelector(".santino-global-cart-panel");
+    if (panel) panel.scrollTop = 0;
     const closeButton = globalCartRoot.querySelector(".santino-global-cart-close");
     if (closeButton) closeButton.focus();
   }
@@ -321,7 +374,12 @@
     if (!globalCartRoot) return;
     globalCartRoot.classList.remove("is-open");
     globalCartRoot.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
+    document.body.style.overflow = globalCartPreviousOverflow;
+    if (globalCartPreviousFocus && document.contains(globalCartPreviousFocus) &&
+        typeof globalCartPreviousFocus.focus === "function") {
+      globalCartPreviousFocus.focus();
+    }
+    globalCartPreviousFocus = null;
   }
 
   function updateGlobalCartItem(key, action) {
@@ -339,8 +397,8 @@
   function checkoutGlobalCart() {
     const items = readCartItems();
     if (!items.length) { showGlobalCartToast("Adicione ao menos um produto ao carrinho."); return; }
-    const delivery = currentCartDelivery(true);
-    if (!delivery || delivery === false) { showGlobalCartToast("Informe o bairro ou CEP para solicitar a cotação da entrega."); return; }
+    const delivery = currentCartDelivery(false);
+    if (delivery === false) { showGlobalCartToast("Confira o bairro ou CEP informado."); return; }
     const message = buildGlobalCartMessage(items, delivery);
     window.open("https://wa.me/5531996312579?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
   }
@@ -359,6 +417,7 @@
     globalCartRoot.querySelector("#santinoGlobalCartCopy").addEventListener("click", copyGlobalCartOrder);
     globalCartRoot.querySelector("#santinoGlobalCartDeliveryType").addEventListener("change", updateCartDeliveryMode);
     globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue").addEventListener("input", formatCartCepInput);
+    globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue").addEventListener("blur", lookupCartCep);
     updateCartDeliveryMode();
     document.addEventListener("click", function (event) {
       const trigger = event.target.closest("a.cart-link, button.cart-link, .cart-button, [data-santino-open-cart]");
@@ -368,7 +427,34 @@
       openGlobalCart();
     }, true);
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && globalCartRoot.classList.contains("is-open")) closeGlobalCart();
+      if (!globalCartRoot.classList.contains("is-open")) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeGlobalCart();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(globalCartRoot.querySelectorAll(
+        'a[href],button:not([disabled]),select:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])'
+      )).filter(function (element) {
+        return !element.hidden && element.getAttribute("aria-hidden") !== "true" &&
+          element.getClientRects().length > 0;
+      });
+      if (!focusable.length) {
+        event.preventDefault();
+        const panel = globalCartRoot.querySelector(".santino-global-cart-panel");
+        if (panel) panel.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !globalCartRoot.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
     window.addEventListener("storage", function () { updateCartCounters(); renderGlobalCart(); });
     window.addEventListener("santino:cart-updated", function () { updateCartCounters(); renderGlobalCart(); });
