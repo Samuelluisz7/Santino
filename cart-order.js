@@ -56,11 +56,11 @@
 
   function normalizeCepLookup(data, expectedCep) {
     if (!data || typeof data !== "object") return null;
-    const cep = String(data.cep || "").replace(/\\D/g, "");
+    const cep = String(data.cep || "").replace(/\D/g, "");
     const city = String(data.city || "").trim();
     const state = String(data.state || "").trim().toUpperCase();
-    if (cep !== String(expectedCep || "").replace(/\\D/g, "") ||
-        !/^\\d{8}$/.test(cep) || !city || !/^[A-Z]{2}$/.test(state)) return null;
+    if (cep !== String(expectedCep || "").replace(/\D/g, "") ||
+        !/^\d{8}$/.test(cep) || !city || !/^[A-Z]{2}$/.test(state)) return null;
     return {
       city: city.slice(0, 100),
       state: state,
