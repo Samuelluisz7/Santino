@@ -104,6 +104,7 @@
             <input id="santinoGlobalCartDeliveryValue" type="text" maxlength="80" placeholder="Ex.: Centro" autocomplete="off" required aria-describedby="santinoGlobalCartDeliveryHelp">
             <small id="santinoGlobalCartDeliveryHelp">Informe apenas o bairro ou CEP nesta etapa. O endereço completo será solicitado no atendimento, se necessário.</small>
             <p id="santinoGlobalCartDeliveryError" role="alert" hidden></p>
+            <p id="santinoGlobalCartCepStatus" class="santino-global-cart-cep-status" role="status" aria-live="polite" hidden></p>
           </div>
           <button class="santino-global-cart-checkout" type="button" id="santinoGlobalCartCheckout">Enviar pedido para conferência</button>
           <button class="santino-global-cart-copy" type="button" id="santinoGlobalCartCopy">Copiar pedido</button>
@@ -132,6 +133,8 @@
     return helpers.buildOrderMessage(items, delivery, globalCartMoney);
   }
 
+  let cartCepLookup = null;
+
   function currentCartDelivery(requireValue) {
     const type = globalCartRoot.querySelector("#santinoGlobalCartDeliveryType");
     const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
@@ -145,6 +148,13 @@
     const result = helpers && typeof helpers.validateDelivery === "function"
       ? helpers.validateDelivery(type ? type.value : "", raw)
       : { valid: false, error: "Não foi possível validar o local de entrega. Atualize a página e tente novamente." };
+    if (result.valid && result.type === "other" && cartCepLookup &&
+        cartCepLookup.cep === result.value.replace(/\\D/g, "")) {
+      result.city = cartCepLookup.city;
+      result.state = cartCepLookup.state;
+      result.neighborhood = cartCepLookup.neighborhood;
+      result.street = cartCepLookup.street;
+    }
     if (error) {
       error.textContent = result.valid ? "" : result.error;
       error.hidden = Boolean(result.valid);
@@ -174,6 +184,9 @@
       input.autocomplete = "off";
       if (help) help.textContent = "Informe o bairro de Viçosa. A SANTINO confirmará a taxa e o prazo antes do pagamento; o endereço completo será solicitado no atendimento, se necessário.";
     }
+    cartCepLookup = null;
+    const status = globalCartRoot.querySelector("#santinoGlobalCartCepStatus");
+    if (status) { status.hidden = true; status.textContent = ""; }
     const error = globalCartRoot.querySelector("#santinoGlobalCartDeliveryError");
     if (error) { error.hidden = true; error.textContent = ""; }
   }
@@ -184,6 +197,39 @@
     if (!type || !input || type.value !== "other") return;
     const digits = input.value.split("").filter(function (character) { return character >= "0" && character <= "9"; }).join("").slice(0, 8);
     input.value = digits.length > 5 ? digits.slice(0, 5) + "-" + digits.slice(5) : digits;
+    cartCepLookup = null;
+    const status = globalCartRoot.querySelector("#santinoGlobalCartCepStatus");
+    if (status) { status.hidden = true; status.textContent = ""; }
+  }
+
+  async function lookupCartCep() {
+    const type = globalCartRoot.querySelector("#santinoGlobalCartDeliveryType");
+    const input = globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue");
+    const status = globalCartRoot.querySelector("#santinoGlobalCartCepStatus");
+    if (!type || type.value !== "other" || !input || !status) return;
+    const cep = input.value.replace(/\\D/g, "");
+    cartCepLookup = null;
+    if (cep.length !== 8) { status.hidden = true; status.textContent = ""; return; }
+    status.hidden = false;
+    status.textContent = "Consultando o CEP…";
+    try {
+      const response = await fetch("https://brasilapi.com.br/api/cep/v2/" + cep, {
+        headers: { Accept: "application/json" }
+      });
+      if (!response.ok) throw new Error("CEP não encontrado");
+      const data = await response.json();
+      const helpers = window.SANTINO_ORDER_HELPERS;
+      const normalized = helpers && helpers.normalizeCepLookup ? helpers.normalizeCepLookup(data, cep) : null;
+      if (!normalized) throw new Error("Resposta de CEP inválida");
+      if (input.value.replace(/\\D/g, "") !== cep || type.value !== "other") return;
+      cartCepLookup = Object.assign({ cep: cep }, normalized);
+      status.textContent = "Localidade identificada: " + normalized.city + " / " + normalized.state +
+        (normalized.neighborhood ? " — " + normalized.neighborhood : "") +
+        ". Frete e prazo ainda precisam ser cotados.";
+    } catch (error) {
+      if (input.value.replace(/\\D/g, "") !== cep) return;
+      status.textContent = "Não foi possível localizar o CEP automaticamente. O pedido ainda poderá ser enviado para conferência manual.";
+    }
   }
 
   function fallbackCopyGlobalCartOrder(message) {
@@ -359,6 +405,7 @@
     globalCartRoot.querySelector("#santinoGlobalCartCopy").addEventListener("click", copyGlobalCartOrder);
     globalCartRoot.querySelector("#santinoGlobalCartDeliveryType").addEventListener("change", updateCartDeliveryMode);
     globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue").addEventListener("input", formatCartCepInput);
+    globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue").addEventListener("blur", lookupCartCep);
     updateCartDeliveryMode();
     document.addEventListener("click", function (event) {
       const trigger = event.target.closest("a.cart-link, button.cart-link, .cart-button, [data-santino-open-cart]");
