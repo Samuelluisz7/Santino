@@ -591,10 +591,10 @@
 }
 
 
-/* SANTINO — margens consistentes e cabeçalho da vitrine responsivo */
+/* SANTINO — respiro lateral real em todas as larguras */
 main.santino-storefront.home-refresh {
-  width: min(1180px, calc(100% - clamp(48px, 8vw, 112px)));
-  max-width: 1180px;
+  width: min(1120px, calc(100% - clamp(72px, 10vw, 144px)));
+  max-width: 1120px;
   margin-inline: auto;
   box-sizing: border-box;
 }
@@ -608,14 +608,10 @@ main.santino-storefront.home-refresh .home-recommended-heading > div {
 
 main.santino-storefront.home-refresh .home-recommended-heading h2 {
   max-width: 100%;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 900px) {
-  main.santino-storefront.home-refresh {
-    width: calc(100% - 40px);
-  }
-
   main.santino-storefront.home-refresh .home-recommended-heading {
     align-items: flex-start;
     flex-direction: column;
