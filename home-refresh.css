@@ -634,3 +634,32 @@ main.santino-storefront.home-refresh .home-recommended-heading h2 {
     text-align: left;
   }
 }
+
+
+/* SANTINO — afastar o conteúdo do hero das bordas do ecrã.
+   O fundo do hero permanece em largura total; apenas o conteúdo ganha respiro. */
+body.home-page main.santino-storefront.home-refresh > .home-hero {
+  padding-left: clamp(40px, 7vw, 112px);
+  padding-right: clamp(40px, 7vw, 112px);
+}
+
+body.home-page main.santino-storefront.home-refresh .home-explore,
+body.home-page main.santino-storefront.home-refresh .home-recommended,
+body.home-page main.santino-storefront.home-refresh .home-featured,
+body.home-page main.santino-storefront.home-refresh .home-category-tabs {
+  box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  body.home-page main.santino-storefront.home-refresh > .home-hero {
+    padding-left: clamp(28px, 6vw, 44px);
+    padding-right: clamp(28px, 6vw, 44px);
+  }
+}
+
+@media (max-width: 520px) {
+  body.home-page main.santino-storefront.home-refresh > .home-hero {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
