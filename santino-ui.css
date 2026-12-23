@@ -1935,3 +1935,104 @@ body.santino-menu-open{overflow:hidden}
  .santino-global-cart-delivery{padding:9px;gap:6px}
  .santino-global-cart-delivery select,.santino-global-cart-delivery input{min-height:46px;font-size:14px}
 }
+
+
+/* SANTINO — uma única área de rolagem para o carrinho completo */
+.santino-global-cart-panel {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.santino-global-cart-head,
+.santino-global-cart-goal,
+.santino-global-cart-items,
+.santino-global-cart-demand,
+.santino-global-cart-footer {
+  flex: 0 0 auto;
+}
+
+.santino-global-cart-items {
+  min-height: 0;
+  overflow: visible;
+}
+
+
+/* O cabeçalho também participa da rolagem única do carrinho. */
+.santino-global-cart-head {
+  position: static;
+  top: auto;
+  z-index: auto;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+
+/* SANTINO — carrinho mais limpo: produtos e ações em primeiro plano */
+.santino-global-cart-footer {
+  padding-top: 10px;
+}
+
+.santino-global-cart-summary > div {
+  margin-bottom: 5px;
+  font-size: 12px;
+}
+
+.santino-global-cart-summary .santino-global-cart-total {
+  margin-top: 8px;
+  padding-top: 9px;
+}
+
+.santino-global-cart-delivery {
+  gap: 5px;
+  margin: 8px 0 10px;
+  padding: 9px 10px;
+  border-color: #40382e;
+  background: #141310;
+}
+
+.santino-global-cart-delivery label {
+  margin-top: 1px;
+  font-size: 10px;
+}
+
+.santino-global-cart-delivery select,
+.santino-global-cart-delivery input {
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.santino-global-cart-delivery small {
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.santino-global-cart-head {
+  padding-bottom: 11px;
+}
+
+.santino-global-cart-head h2 {
+  font-size: 25px;
+}
+
+.santino-global-cart-item {
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 11px 0;
+}
+
+.santino-global-cart-image {
+  width: 64px;
+  height: 64px;
+}
+
+.santino-global-cart-product > small {
+  margin-top: 2px;
+}
+
+.santino-global-cart-actions {
+  margin-top: 7px;
+}

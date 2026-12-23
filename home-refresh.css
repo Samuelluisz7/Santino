@@ -589,3 +589,77 @@
     object-fit: contain;
   }
 }
+
+
+/* SANTINO — respiro lateral real em todas as larguras */
+main.santino-storefront.home-refresh {
+  width: min(1040px, calc(100% - clamp(72px, 10vw, 144px)));
+  max-width: 1040px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+main.santino-storefront.home-refresh .home-recommended,
+main.santino-storefront.home-refresh .home-featured,
+main.santino-storefront.home-refresh .home-recommended-heading,
+main.santino-storefront.home-refresh .home-recommended-heading > div {
+  min-width: 0;
+}
+
+main.santino-storefront.home-refresh .home-recommended-heading h2 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  main.santino-storefront.home-refresh .home-recommended-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  main.santino-storefront.home-refresh .home-recommended-heading > div {
+    width: 100%;
+  }
+
+  main.santino-storefront.home-refresh .home-recommended-heading h2 {
+    font-size: clamp(26px, 7vw, 34px);
+    line-height: 1.12;
+  }
+
+  main.santino-storefront.home-refresh .home-recommended-heading > p {
+    max-width: 100%;
+    margin: 0;
+    text-align: left;
+  }
+}
+
+
+/* SANTINO — afastar o conteúdo do hero das bordas do ecrã.
+   O fundo do hero permanece em largura total; apenas o conteúdo ganha respiro. */
+body.home-page main.santino-storefront.home-refresh > .home-hero {
+  padding-left: clamp(40px, 7vw, 112px);
+  padding-right: clamp(40px, 7vw, 112px);
+}
+
+body.home-page main.santino-storefront.home-refresh .home-explore,
+body.home-page main.santino-storefront.home-refresh .home-recommended,
+body.home-page main.santino-storefront.home-refresh .home-featured,
+body.home-page main.santino-storefront.home-refresh .home-category-tabs {
+  box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  body.home-page main.santino-storefront.home-refresh > .home-hero {
+    padding-left: clamp(28px, 6vw, 44px);
+    padding-right: clamp(28px, 6vw, 44px);
+  }
+}
+
+@media (max-width: 520px) {
+  body.home-page main.santino-storefront.home-refresh > .home-hero {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}

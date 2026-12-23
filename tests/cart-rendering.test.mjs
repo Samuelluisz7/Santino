@@ -36,3 +36,27 @@ test("shared cart renders escaped product data and a compact empty state", async
   assert.match(styles, /\.santino-global-cart-footer\[hidden\]\{display:none!important\}/);
   assert.match(styles, /\.santino-global-cart-empty/);
 });
+
+
+test("shared cart uses one scroll container for the entire panel", async () => {
+  const styles = await readFile(path.join(ROOT, "santino-ui.css"), "utf8");
+  assert.match(styles, /\.santino-global-cart-panel\s*\{[^}]*overflow-y:\s*auto/s);
+  assert.match(styles, /\.santino-global-cart-items\s*\{[^}]*overflow:\s*visible/s);
+});
+
+
+test("cart header scrolls with the rest of the cart instead of sticking", async () => {
+  const styles = await readFile(path.join(ROOT, "santino-ui.css"), "utf8");
+  assert.match(styles, /\.santino-global-cart-head\s*\{[^}]*position:\s*static/s);
+});
+
+
+test("shared cart keeps only products, compact totals and essential delivery fields", async () => {
+  const shared = await readFile(path.join(ROOT, "santino-ui.js"), "utf8");
+  assert.match(shared, /class="santino-global-cart-items"/);
+  assert.match(shared, /santinoGlobalCartTotalLabel/);
+  assert.match(shared, /Frete e prazo confirmados no atendimento/);
+  assert.doesNotMatch(shared, /santinoGlobalCartGoal|santinoGlobalCartDemand|santinoGlobalCartPending|santinoGlobalCartCopy/);
+  assert.doesNotMatch(shared, /Volume solicitado por fragrância|O pedido só será confirmado depois da revisão/);
+  assert.match(shared, /const meta = \(item\.brand \? globalCartEscape\(item\.brand\) \+ " · " : ""\) \+ globalCartEscape\(item\.ml\) \+ " ml"/);
+});
