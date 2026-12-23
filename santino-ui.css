@@ -1935,3 +1935,25 @@ body.santino-menu-open{overflow:hidden}
  .santino-global-cart-delivery{padding:9px;gap:6px}
  .santino-global-cart-delivery select,.santino-global-cart-delivery input{min-height:46px;font-size:14px}
 }
+
+
+/* SANTINO — uma única área de rolagem para o carrinho completo */
+.santino-global-cart-panel {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.santino-global-cart-head,
+.santino-global-cart-goal,
+.santino-global-cart-items,
+.santino-global-cart-demand,
+.santino-global-cart-footer {
+  flex: 0 0 auto;
+}
+
+.santino-global-cart-items {
+  min-height: 0;
+  overflow: visible;
+}
