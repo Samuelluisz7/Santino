@@ -589,3 +589,52 @@
     object-fit: contain;
   }
 }
+
+
+/* SANTINO — margens consistentes e cabeçalho da vitrine responsivo */
+main.santino-storefront.home-refresh {
+  width: min(1180px, calc(100% - clamp(48px, 8vw, 112px)));
+  max-width: 1180px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+main.santino-storefront.home-refresh .home-recommended,
+main.santino-storefront.home-refresh .home-featured,
+main.santino-storefront.home-refresh .home-recommended-heading,
+main.santino-storefront.home-refresh .home-recommended-heading > div {
+  min-width: 0;
+}
+
+main.santino-storefront.home-refresh .home-recommended-heading h2 {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 900px) {
+  main.santino-storefront.home-refresh {
+    width: calc(100% - 40px);
+  }
+
+  main.santino-storefront.home-refresh .home-recommended-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  main.santino-storefront.home-refresh .home-recommended-heading > div {
+    width: 100%;
+  }
+
+  main.santino-storefront.home-refresh .home-recommended-heading h2 {
+    font-size: clamp(26px, 7vw, 34px);
+    line-height: 1.12;
+  }
+
+  main.santino-storefront.home-refresh .home-recommended-heading > p {
+    max-width: 100%;
+    margin: 0;
+    text-align: left;
+  }
+}
