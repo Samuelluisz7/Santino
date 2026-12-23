@@ -113,6 +113,6 @@ test("category tab styles target the actual home-refresh main element", async ()
 
 
 test("homepage keeps wider page gutters and stacks the recommendation heading on narrow screens", () => {
-  assert.match(refreshStyles, /main\\.santino-storefront\\.home-refresh\\s*\\{[\\s\\S]*?width:\\s*min\\(1180px/);
-  assert.match(refreshStyles, /main\\.santino-storefront\\.home-refresh \\.home-recommended-heading\\s*\\{[^}]*flex-direction:\\s*column/s);
+  assert.match(refreshStyles, /main\.santino-storefront\.home-refresh\s*\{[^}]*width:\s*min\(1180px/);
+  assert.match(refreshStyles, /main\.santino-storefront\.home-refresh \.home-recommended-heading\s*\{[^}]*flex-direction:\s*column/s);
 });
