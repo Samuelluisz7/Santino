@@ -85,7 +85,7 @@
           <div class="santino-global-cart-summary">
             <div><span>Subtotal</span><strong id="santinoGlobalCartSubtotal"></strong></div>
             <div id="santinoGlobalCartDiscountRow" hidden><span>Desconto</span><strong id="santinoGlobalCartDiscount"></strong></div>
-            <div class="santino-global-cart-total"><span id="santinoGlobalCartTotalLabel">Total dos produtos</span><strong id="santinoGlobalCartTotal"></strong></div>
+            <div class="santino-global-cart-total"><span id="santinoGlobalCartTotalLabel">Total · frete à parte</span><strong id="santinoGlobalCartTotal"></strong></div>
           </div>
           <div class="santino-global-cart-delivery">
             <label for="santinoGlobalCartDeliveryType">Entrega</label>
@@ -245,7 +245,7 @@
     globalCartRoot.querySelector("#santinoGlobalCartSubtotal").textContent = globalCartMoney(knownSubtotal);
     globalCartRoot.querySelector("#santinoGlobalCartDiscountRow").hidden = discount <= 0;
     globalCartRoot.querySelector("#santinoGlobalCartDiscount").textContent = "−" + globalCartMoney(discount);
-    globalCartRoot.querySelector("#santinoGlobalCartTotalLabel").textContent = pendingItems ? "Total parcial" : "Total dos produtos";
+    globalCartRoot.querySelector("#santinoGlobalCartTotalLabel").textContent = pendingItems ? "Total parcial · frete à parte" : "Total · frete à parte";
     globalCartRoot.querySelector("#santinoGlobalCartTotal").textContent = globalCartMoney(total) + (pendingItems ? " + consulta" : "");
     const list = globalCartRoot.querySelector("#santinoGlobalCartItems");
     if (!items.length) {
