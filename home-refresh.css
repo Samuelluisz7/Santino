@@ -663,3 +663,25 @@ body.home-page main.santino-storefront.home-refresh .home-category-tabs {
     padding-right: 24px;
   }
 }
+
+
+/* SANTINO — margens aplicadas às secções reais da home.
+   A estrutura usa .home-explore e .home-recommended (não .home-hero). */
+body.home-page main.santino-storefront.home-refresh > .home-explore,
+body.home-page main.santino-storefront.home-refresh > .home-recommended,
+body.home-page main.santino-storefront.home-refresh > .home-featured {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  padding-left: clamp(28px, 6vw, 88px) !important;
+  padding-right: clamp(28px, 6vw, 88px) !important;
+}
+
+@media (max-width: 520px) {
+  body.home-page main.santino-storefront.home-refresh > .home-explore,
+  body.home-page main.santino-storefront.home-refresh > .home-recommended,
+  body.home-page main.santino-storefront.home-refresh > .home-featured {
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+}
