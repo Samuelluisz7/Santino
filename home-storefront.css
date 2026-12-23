@@ -2298,3 +2298,32 @@ body.home-page .home-product-image>img:not(.home-decant-vials){mix-blend-mode:no
     padding: 19px;
   }
 }
+
+
+/* SANTINO — correção efetiva do espaçamento do conteúdo do hero.
+   Este arquivo controla o hero da home; home-refresh.css não prevalece
+   sobre as regras mobile definidas aqui. */
+body.home-page main.santino-storefront > .home-hero {
+  padding-left: clamp(48px, 7.5vw, 116px) !important;
+  padding-right: clamp(48px, 7.5vw, 116px) !important;
+}
+
+@media (max-width: 900px) {
+  body.home-page main.santino-storefront > .home-hero {
+    padding-left: 32px !important;
+    padding-right: 32px !important;
+  }
+}
+
+@media (max-width: 520px) {
+  body.home-page main.santino-storefront > .home-hero {
+    padding: 30px 26px 24px !important;
+  }
+
+  body.home-page main.santino-storefront > .home-hero .hero-copy,
+  body.home-page main.santino-storefront > .home-hero .hero-actions {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
