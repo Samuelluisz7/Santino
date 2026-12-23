@@ -77,37 +77,28 @@
       <button class="santino-global-cart-backdrop" type="button" data-global-cart-close aria-label="Fechar carrinho"></button>
       <section class="santino-global-cart-panel" role="dialog" aria-modal="true" aria-labelledby="santinoGlobalCartTitle" tabindex="-1">
         <header class="santino-global-cart-head">
-          <div><span class="santino-global-cart-kicker">SANTINO</span><h2 id="santinoGlobalCartTitle">Seu carrinho</h2></div>
+          <h2 id="santinoGlobalCartTitle">Seu carrinho</h2>
           <button class="santino-global-cart-close" type="button" data-global-cart-close aria-label="Fechar carrinho">×</button>
         </header>
-        <div class="santino-global-cart-goal" id="santinoGlobalCartGoal" hidden>
-          <p id="santinoGlobalCartGoalCopy"></p><div class="santino-global-cart-track"><span id="santinoGlobalCartGoalFill"></span></div>
-          <div class="santino-global-cart-goal-meta"><span id="santinoGlobalCartGoalValue"></span><span>Meta: R$ 80,00</span></div>
-        </div>
         <div class="santino-global-cart-items" id="santinoGlobalCartItems"></div>
-        <div class="santino-global-cart-demand" id="santinoGlobalCartDemand" hidden></div>
         <footer class="santino-global-cart-footer">
           <div class="santino-global-cart-summary">
-            <div><span>Subtotal dos produtos conhecidos</span><strong id="santinoGlobalCartSubtotal"></strong></div>
-            <div id="santinoGlobalCartDiscountRow" hidden><span>Desconto nos decants</span><strong id="santinoGlobalCartDiscount"></strong></div>
-            <div class="santino-global-cart-total"><span>Total dos produtos, sem frete</span><strong id="santinoGlobalCartTotal"></strong></div>
-            <p id="santinoGlobalCartPending" hidden></p>
+            <div><span>Subtotal</span><strong id="santinoGlobalCartSubtotal"></strong></div>
+            <div id="santinoGlobalCartDiscountRow" hidden><span>Desconto</span><strong id="santinoGlobalCartDiscount"></strong></div>
+            <div class="santino-global-cart-total"><span id="santinoGlobalCartTotalLabel">Total dos produtos</span><strong id="santinoGlobalCartTotal"></strong></div>
           </div>
-          <p class="santino-global-cart-shipping-note">Este total não inclui frete. Para entrega em Viçosa, informe o bairro; para outras cidades, informe o CEP. A SANTINO confirmará custo e prazo antes do pagamento. Frete desconhecido não é gratuito.</p>
           <div class="santino-global-cart-delivery">
-            <label for="santinoGlobalCartDeliveryType">Local da entrega</label>
+            <label for="santinoGlobalCartDeliveryType">Entrega</label>
             <select id="santinoGlobalCartDeliveryType" aria-describedby="santinoGlobalCartDeliveryHelp">
-              <option value="vicosa">Viçosa — entrega local</option>
+              <option value="vicosa">Viçosa — local</option>
               <option value="other">Outra cidade — envio</option>
             </select>
-            <label for="santinoGlobalCartDeliveryValue" id="santinoGlobalCartDeliveryLabel">Bairro para entrega em Viçosa</label>
-            <input id="santinoGlobalCartDeliveryValue" type="text" maxlength="80" placeholder="Ex.: Centro" autocomplete="off" required aria-describedby="santinoGlobalCartDeliveryHelp">
-            <small id="santinoGlobalCartDeliveryHelp">Informe apenas o bairro ou CEP nesta etapa. O endereço completo será solicitado no atendimento, se necessário.</small>
+            <label for="santinoGlobalCartDeliveryValue" id="santinoGlobalCartDeliveryLabel">Bairro</label>
+            <input id="santinoGlobalCartDeliveryValue" type="text" maxlength="80" placeholder="Informe o bairro" autocomplete="off" required aria-describedby="santinoGlobalCartDeliveryHelp">
+            <small id="santinoGlobalCartDeliveryHelp">Frete e prazo confirmados no atendimento.</small>
             <p id="santinoGlobalCartDeliveryError" role="alert" hidden></p>
           </div>
           <button class="santino-global-cart-checkout" type="button" id="santinoGlobalCartCheckout">Enviar pedido para conferência</button>
-          <button class="santino-global-cart-copy" type="button" id="santinoGlobalCartCopy">Copiar pedido</button>
-          <p class="santino-global-cart-note">O atendimento público cadastrado é pelo WhatsApp. O pedido só será confirmado depois da revisão dos produtos, preços, disponibilidade, entrega e pagamento.</p>
         </footer>
       </section>`;
     document.body.appendChild(globalCartRoot);
@@ -115,13 +106,6 @@
 
   function globalCartMoney(value) {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
-  }
-
-  function summarizeDecantDemand(items) {
-    const helpers = window.SANTINO_ORDER_HELPERS;
-    return helpers && typeof helpers.summarizeDecantDemand === "function"
-      ? helpers.summarizeDecantDemand(items)
-      : [];
   }
 
   function buildGlobalCartMessage(items, delivery) {
@@ -248,42 +232,21 @@
     const knownSubtotal = items.reduce(function (sum, item) {
       return sum + (typeof item.price === "number" && Number.isFinite(item.price) ? item.price * (Number(item.qty) || 0) : 0);
     }, 0);
-    const pendingItems = items.filter(function (item) {
+    const pendingItems = items.some(function (item) {
       return !(typeof item.price === "number" && Number.isFinite(item.price));
-    }).reduce(function (sum, item) { return sum + (Number(item.qty) || 0); }, 0);
+    });
     const decantSubtotal = items.reduce(function (sum, item) {
       return sum + (item.category === "Decant" && typeof item.price === "number" && Number.isFinite(item.price) ? item.price * (Number(item.qty) || 0) : 0);
     }, 0);
     const discount = decantSubtotal >= 80 ? decantSubtotal * 0.10 : 0;
     const total = knownSubtotal - discount;
-    const goal = globalCartRoot.querySelector("#santinoGlobalCartGoal");
     const footer = globalCartRoot.querySelector(".santino-global-cart-footer");
     footer.hidden = items.length === 0;
-    goal.hidden = !items.some(function (item) { return item.category === "Decant" && typeof item.price === "number" && Number.isFinite(item.price); });
-    if (!goal.hidden) {
-      globalCartRoot.querySelector("#santinoGlobalCartGoalCopy").textContent = discount > 0
-        ? "Desconto de 10% liberado para seus decants. Você economiza " + globalCartMoney(discount) + "."
-        : "Faltam " + globalCartMoney(Math.max(0, 80 - decantSubtotal)) + " em decants para liberar 10% de desconto.";
-      globalCartRoot.querySelector("#santinoGlobalCartGoalFill").style.width = Math.min(100, decantSubtotal / 80 * 100) + "%";
-      globalCartRoot.querySelector("#santinoGlobalCartGoalValue").textContent = globalCartMoney(decantSubtotal);
-    }
     globalCartRoot.querySelector("#santinoGlobalCartSubtotal").textContent = globalCartMoney(knownSubtotal);
     globalCartRoot.querySelector("#santinoGlobalCartDiscountRow").hidden = discount <= 0;
     globalCartRoot.querySelector("#santinoGlobalCartDiscount").textContent = "−" + globalCartMoney(discount);
+    globalCartRoot.querySelector("#santinoGlobalCartTotalLabel").textContent = pendingItems ? "Total parcial" : "Total dos produtos";
     globalCartRoot.querySelector("#santinoGlobalCartTotal").textContent = globalCartMoney(total) + (pendingItems ? " + consulta" : "");
-    const pending = globalCartRoot.querySelector("#santinoGlobalCartPending");
-    pending.hidden = pendingItems === 0;
-    pending.textContent = pendingItems ? pendingItems + " item(ns) aguardam confirmação de preço." : "";
-    const demandPanel = globalCartRoot.querySelector("#santinoGlobalCartDemand");
-    const demand = summarizeDecantDemand(items);
-    demandPanel.hidden = demand.length === 0;
-    demandPanel.innerHTML = demand.length
-      ? '<strong class="santino-global-cart-demand-title">Volume solicitado por fragrância</strong><ul>' +
-        demand.map(function (group) {
-          return '<li><span><strong>' + globalCartEscape(group.name) + '</strong><small>' +
-            globalCartEscape(group.brand) + ' · ' + group.totalMl + ' ml solicitados · ' + group.units + ' unidade(s)</small></span></li>';
-        }).join("") + '</ul><p>O volume acima representa a solicitação do cliente, não estoque físico disponível. A SANTINO confirma a compra com o fornecedor antes de aceitar o prazo.</p>'
-      : "";
     const list = globalCartRoot.querySelector("#santinoGlobalCartItems");
     if (!items.length) {
       list.innerHTML = '<div class="santino-global-cart-empty"><span aria-hidden="true">✦</span><strong>Seu carrinho está vazio.</strong><p>Escolha uma fragrância para começar sua compra.</p><div class="santino-global-cart-empty-actions"><a href="frascos.html">Ver frascos inteiros</a><a href="decants.html">Explorar decants</a></div></div>';
@@ -299,9 +262,10 @@
       const image = imageSource
         ? '<div class="santino-global-cart-image"><img src="' + globalCartEscape(imageSource) + '" alt="' + globalCartEscape(item.name || "Perfume") + '" loading="lazy" onerror="this.parentElement.hidden=true"></div>'
         : '';
+      const meta = (item.brand ? globalCartEscape(item.brand) + " · " : "") + globalCartEscape(item.ml) + " ml";
       return '<article class="santino-global-cart-item">' + image +
         '<div class="santino-global-cart-product"><strong>' + globalCartEscape(item.name) + '</strong>' +
-        '<small>' + globalCartEscape(item.brand) + ' · ' + globalCartEscape(item.category || "Produto") + ' · ' + globalCartEscape(item.ml) + ' ml</small>' +
+        '<small>' + meta + '</small>' +
         '<div class="santino-global-cart-actions"><button type="button" data-global-cart-minus="' + key + '" aria-label="Diminuir quantidade">−</button><span>' + qty + '</span><button type="button" data-global-cart-plus="' + key + '" aria-label="Aumentar quantidade">＋</button><button type="button" data-global-cart-remove="' + key + '">Remover</button></div></div>' +
         '<strong class="santino-global-cart-item-price">' + itemPrice + '</strong></article>';
     }).join("");
@@ -356,7 +320,6 @@
       if (remove) updateGlobalCartItem(remove.dataset.globalCartRemove, "remove");
     });
     globalCartRoot.querySelector("#santinoGlobalCartCheckout").addEventListener("click", checkoutGlobalCart);
-    globalCartRoot.querySelector("#santinoGlobalCartCopy").addEventListener("click", copyGlobalCartOrder);
     globalCartRoot.querySelector("#santinoGlobalCartDeliveryType").addEventListener("change", updateCartDeliveryMode);
     globalCartRoot.querySelector("#santinoGlobalCartDeliveryValue").addEventListener("input", formatCartCepInput);
     updateCartDeliveryMode();
