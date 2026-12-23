@@ -36,3 +36,10 @@ test("shared cart renders escaped product data and a compact empty state", async
   assert.match(styles, /\.santino-global-cart-footer\[hidden\]\{display:none!important\}/);
   assert.match(styles, /\.santino-global-cart-empty/);
 });
+
+
+test("shared cart uses one scroll container for the entire panel", async () => {
+  const styles = await readFile(path.join(ROOT, "santino-ui.css"), "utf8");
+  assert.match(styles, /\\.santino-global-cart-panel\\s*\\{[^}]*overflow-y:\\s*auto/s);
+  assert.match(styles, /\\.santino-global-cart-items\\s*\\{[^}]*overflow:\\s*visible/s);
+});
