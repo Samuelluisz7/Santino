@@ -119,23 +119,19 @@ test("search page preserves the typed text while applying an explicitly selected
   assert.match(liveSearch, /showAlternatives\(rows\)/);
 });
 
-test("shared cart labels the displayed amount as products only, exposes copy, and delegates order calculations", () => {
+test("shared cart keeps a concise products-only total, compact delivery and order calculations", () => {
   const order = createOrderHelpers();
-  assert.match(sharedCart, /Total dos produtos, sem frete/);
-  assert.match(sharedCart, /Frete desconhecido não é gratuito/);
+  assert.match(sharedCart, /Total · frete à parte/);
+  assert.match(sharedCart, /Frete e prazo confirmados no atendimento/);
   assert.match(sharedCart, /Enviar pedido para conferência/);
-  assert.match(sharedCart, /Copiar pedido/);
-  assert.match(sharedCart, /function summarizeDecantDemand\(items\)/);
+  assert.doesNotMatch(sharedCart, /Copiar pedido|santinoGlobalCartCopy/);
+  assert.doesNotMatch(sharedCart, /Volume solicitado por fragrância|santinoGlobalCartGoal|santinoGlobalCartDemand/);
   assert.match(sharedCart, /SANTINO_ORDER_HELPERS/);
   assert.ok(sharedCart.includes("function buildGlobalCartMessage(items, delivery)"));
-  assert.ok(sharedCart.includes("function copyGlobalCartOrder()"));
-  assert.ok(sharedCart.includes("navigator.clipboard.writeText"));
   assert.ok(orderHelperSource.includes("group.totalMl += volume * quantity"));
   assert.ok(orderHelperSource.includes("const discount = decantSubtotal >= 80 ? decantSubtotal * 0.10 : 0"));
   assert.ok(orderHelperSource.includes('item && item.category === "Decant"'));
 });
-
-
 test("delivery collection validates local neighborhoods and eight-digit CEPs", () => {
   const order = createOrderHelpers();
   assert.deepEqual(JSON.parse(JSON.stringify(order.validateDelivery("vicosa", "Centro"))), {
